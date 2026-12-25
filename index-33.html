@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Eschberger Register. Ein Spiel zu „Schlafes Bruder“</title>
+<meta name="author" content="Ulrich Schmalz, StD">
+<style>
+:root{
+ --tann:#14201c; --tann2:#1d2d27; --tann3:#2b4038; --zinn:#c9d1cb; --zinn2:#8fa099;
+ --blatt:#f3f5f1; --tinte:#17211d; --leise:#50605a; --linie:#c6cfc8;
+ --gelb:#f0c419; --alder:#a63c22; --alder2:#f7e3dc; --lamp:#235f78; --lamp2:#dceaf0;
+ --gut:#2c6e49; --serif:"Palatino Linotype",Palatino,"Book Antiqua","TeX Gyre Pagella",Georgia,serif;
+ --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--blatt);color:var(--tinte);font:17px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,7vw,4.4rem);font-weight:400;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:400}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:.7em 0;max-width:68ch}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px;box-shadow:0 0 0 1px var(--tinte)}
+.w{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
+/* Kopf */
+nav{background:var(--tann);color:var(--zinn);position:sticky;top:0;z-index:5}
+nav .w{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+nav a{color:var(--zinn);text-decoration:none;padding:6px 2px;font-size:.93rem;border-bottom:2px solid transparent}
+nav a:hover,nav a[aria-current]{border-color:var(--gelb);color:#fff}
+nav .stand{margin-left:auto;display:flex;gap:12px;font-size:.88rem;align-items:center}
+.sch{display:inline-grid;place-items:center;width:1.55em;height:1.8em;font-weight:700;color:#fff;
+ clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);font-size:.85em;line-height:1;padding-bottom:.25em}
+.sch.A{background:var(--alder)} .sch.L{background:var(--lamp)} .sch.H{background:var(--tinte)}
+nav .sch.H{background:var(--zinn2)}
+/* Buehne */
+.dunkel{background:var(--tann);color:#e9eeea}
+.dunkel p{color:var(--zinn)}
+.held{padding-top:52px}
+.held .unter{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--zinn)}
+.prospekt{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;margin-top:34px;
+ height:430px;border-bottom:14px solid var(--tann3)}
+.pf{appearance:none;border:0;background:none;padding:0;height:var(--h);display:flex;flex-direction:column;
+ justify-content:flex-end;position:relative;color:#fff;text-align:left;transition:transform .2s}
+.pf:hover:not([disabled]){transform:translateY(-8px)}
+.pf .rohr{flex:1;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#6f7d76 0,#dfe6e1 28%,#aab5af 55%,#5d6a64 100%);
+ display:flex;flex-direction:column;justify-content:flex-start;padding:14px 8px;color:var(--tinte);min-height:0;overflow:hidden}
+.pf .nr{font-family:var(--serif);font-size:2rem;line-height:1;text-align:center}
+.pf .lab{height:22px;margin:0 22%;background:var(--tann);border-radius:0 0 50% 50%;border-bottom:4px solid #dfe6e1}
+.pf .fuss{height:44px;background:linear-gradient(90deg,#6f7d76,#dfe6e1 28%,#aab5af 55%,#5d6a64);
+ clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
+.pf[disabled]{cursor:not-allowed}.pf[disabled] .rohr{color:#fff}
+.pf[disabled] .rohr,.pf[disabled] .fuss{filter:brightness(.45)}
+.pf.auf .lab{background:var(--gelb);box-shadow:0 0 22px 4px rgba(240,196,25,.65)}
+.tafel{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:12px 0 34px}
+.tafel div{font-size:.8rem;line-height:1.3;color:var(--zinn)}
+.tafel b{display:block;color:#fff;font-family:var(--serif);font-size:.98rem;hyphens:auto;overflow-wrap:anywhere}
+.knopf{border:0;border-radius:3px;background:var(--gelb);color:var(--tinte);font-weight:600;padding:12px 20px;text-decoration:none;display:inline-block}
+.knopf:hover{background:#ffd83d}
+.knopf.zwei{background:none;border:1.5px solid currentColor;color:inherit}
+.knopf.zwei:hover{background:rgba(128,150,140,.18)}
+.knopf[disabled]{opacity:.45;cursor:not-allowed}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+section{padding-top:42px;padding-bottom:42px}
+.zweis{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+/* Aufgabe */
+.kopf{padding-top:34px;padding-bottom:28px}
+.kopf .reg{font-family:var(--serif);font-style:italic;color:var(--gelb);font-size:1.15rem}
+.fort{display:flex;gap:5px;margin:16px 0 0}
+.fort i{height:8px;flex:1;background:var(--tann3);border-radius:4px}
+.fort i.r{background:var(--gelb)} .fort i.t{background:#a58d32} .fort i.f{background:#7d8d86} .fort i.j{background:#fff}
+.dran{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:8px}
+.frage{font-family:var(--serif);font-size:clamp(1.25rem,3vw,1.55rem);line-height:1.3;margin:0 0 18px;max-width:46ch}
+.opts{display:grid;gap:9px;max-width:760px}
+.opt{border:1.5px solid var(--linie);background:#fff;border-radius:4px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:flex-start}
+.opt:hover:not([disabled]){border-color:var(--tinte)}
+.opt[aria-pressed=true]{border-color:var(--tinte);background:#e4ebe5;box-shadow:inset 0 0 0 1.5px var(--tinte)}
+.opt .z{flex:0 0 1.6em;height:1.6em;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:.85em;font-weight:700}
+.opt.ok{border-color:var(--gut);background:#e2f1e7} .opt.no{border-color:var(--alder);background:var(--alder2)}
+.opt.weg{opacity:.35;text-decoration:line-through}
+.zeile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;border-bottom:1px solid var(--linie);padding:9px 0;max-width:860px}
+.zeile select{width:100%;padding:10px;border:1.5px solid var(--linie);border-radius:4px;background:#fff}
+.zeile.ok{background:#e2f1e7} .zeile.no{background:var(--alder2)}
+.zeile .lo{font-size:.9rem;font-weight:600;grid-column:2}
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.segs button{border:1.5px solid var(--linie);background:#fff;border-radius:20px;padding:6px 13px;font-size:.92rem}
+.segs button[aria-pressed=true]{background:var(--tinte);color:#fff;border-color:var(--tinte)}
+.hinweis{border-radius:4px;padding:14px 18px;margin:18px 0;background:#e6ece7;max-width:800px}
+.hinweis.gut{background:#e2f1e7} .hinweis.schlecht{background:var(--alder2)}
+.hinweis p:first-child{margin-top:0}.hinweis p:last-child{margin-bottom:0}
+.joker{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+.joker button{border-radius:4px;padding:9px 14px;font-size:.92rem;border:0;color:#fff;text-align:left}
+.joker .A{background:var(--alder)} .joker .L{background:var(--lamp)} .joker button[disabled]{opacity:.4;cursor:not-allowed}
+.ger{display:inline-flex;gap:3px;vertical-align:middle}
+.ger i{width:9px;height:14px;background:var(--tann3);border-radius:4px 4px 1px 1px}
+.ger i.an{background:#ff7d4d}
+/* Texte */
+textarea{width:100%;min-height:150px;padding:12px;border:1.5px solid var(--linie);border-radius:4px;background:#fff}
+.prompt{background:#fff;border:1.5px dashed var(--zinn2);padding:14px 16px;border-radius:4px;max-width:800px}
+.links{list-style:none;padding:0;display:grid;gap:2px}
+.links li{border-top:1px solid var(--linie);padding:10px 0}
+.links a{font-weight:600;color:var(--lamp)}
+.links span{display:block;color:var(--leise);font-size:.93rem}
+.glueck{font-family:"Segoe Script","Brush Script MT","TeX Gyre Chorus",cursive;font-size:2.1rem;line-height:1.2}
+svg text{font-family:var(--sans)}
+.stamm{background:#fff;border:1px solid var(--linie);border-radius:4px;overflow-x:auto}
+.stamm svg{min-width:820px;width:100%;display:block}
+.kn{cursor:pointer}.kn:hover rect,.kn:focus rect{stroke-width:3}
+.klav{display:flex;height:180px;position:relative;touch-action:none;user-select:none;max-width:820px}
+.klav button{flex:1;border:1px solid #7b8781;background:#fff;border-radius:0 0 6px 6px;padding:0;color:var(--leise);display:flex;align-items:flex-end;justify-content:center;font-size:.8rem;padding-bottom:8px}
+.klav button.an{background:var(--gelb)}
+.bib li{margin:.55em 0;max-width:80ch}.bib em{color:var(--leise);font-style:normal}
+.urk{border:3px double var(--tinte);padding:34px;background:#fff;text-align:center;max-width:720px}
+.urk p{margin-left:auto;margin-right:auto}
+footer{background:var(--tann);color:var(--zinn);padding:26px 0;font-size:.9rem}
+footer a{color:#fff}
+@media(max-width:760px){
+ .prospekt{height:auto;grid-template-columns:1fr;border:0;gap:6px}
+ .pf{height:auto;flex-direction:row;align-items:stretch}.pf .rohr{border-radius:0 8px 8px 0;padding:10px 14px;flex-direction:row;gap:14px;align-items:center;min-height:54px;background:linear-gradient(180deg,#8d9992,#dfe6e1 30%,#aab5af 60%,#74817b)}
+ .pf .nr{font-size:1.5rem}.pf .lab{margin:0;height:auto;width:16px;border:0;border-radius:0;order:-1}.pf .fuss{display:none}
+ .pf .mob{display:block!important}.tafel{display:none}
+ .zweis{grid-template-columns:1fr}.zeile{grid-template-columns:1fr}.zeile .lo{grid-column:1}
+ nav{position:static}nav .stand{margin-left:0;width:100%}
+}
+.pf .mob{display:none;font-family:var(--serif);font-weight:700;text-align:left}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{nav,footer,.keindruck{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<nav aria-label="Hauptmenü"><div class="w">
+<a href="#start">Prospekt</a><a href="#stammtafel">Stammtafel</a><a href="#klang">Klangkammer</a>
+<a href="#orgel">Orgel</a><a href="#finale">Finale</a><a href="#medien">Medien und Literatur</a><a href="#regeln">Regeln</a>
+<div class="stand" id="stand" aria-live="polite"></div>
+</div></nav>
+<main id="app"></main>
+<footer><div class="w">Das Eschberger Register. Ein Spiel zu Robert Schneiders Roman „Schlafes Bruder“ (1992). © Ulrich Schmalz, StD.
+Der Roman ist nicht enthalten. Sie brauchen Ihre Textausgabe. <button class="knopf zwei" style="padding:4px 10px;margin-left:8px" onclick="neu()">Spielstand löschen</button></div></footer>
+<script id="daten" type="application/json">
+{
+"levels": [
+{
+"id": 1,
+"reg": "Prinzipal 8′",
+"titel": "Das Taufbuch",
+"kap": "Kapitel 2, 3 und 5",
+"bild": "Das Prinzipal ist das tragende Register jeder Orgel. Auch hier trägt es alles Weitere: Wer gehört zu wem?",
+"intro": "In Eschberg gibt es nur zwei Familiennamen. Wer dort geboren wird, heißt Alder oder Lamparter. Das Taufbuch hält fest, was gelten soll. Der Erzähler weiß mehr. Ordnen Sie zuerst die Menschen, dann die Wahrheit über sie.",
+"tasks": [
+{
+"t": "sort",
+"q": "Wer gehört in welches Haus? Ordnen Sie jede Figur zu.",
+"c": [
+"Haus Alder",
+"Haus Lamparter",
+"Von außen oder im Amt"
+],
+"i": [
+[
+"Nulf",
+0
+],
+[
+"Burga",
+1
+],
+[
+"Oskar, Organist und Lehrer",
+0
+],
+[
+"Kurat Benzer",
+2
+],
+[
+"Haintz, der Mesmer",
+1
+],
+[
+"Lukas",
+0
+],
+[
+"Roman, der Schnitzer",
+1
+],
+[
+"Bruno Goller",
+2
+],
+[
+"Cosmas",
+0
+]
+],
+"w": "Alder und Lamparter sind die einzigen Geschlechter im Dorf. Geistliche wie Benzer und Gäste wie der Domorganist Goller kommen von außen.",
+"k": "Kap. 2 und 5",
+"tip": "Der Name Lamparter kommt bei Außenseitern auffallend oft vor. Aber auch der Mesmer heißt so.",
+"h": null
+},
+{
+"t": "match",
+"q": "Im Dorf zählen Rufnamen mehr als Taufnamen. Verbinden Sie.",
+"p": [
+[
+"Meistenteils",
+"Roman Lamparter"
+],
+[
+"Seelenzilli",
+"Zilli Lamparter"
+],
+[
+"Seffin",
+"Agathe Alder"
+],
+[
+"Nulfin",
+"Virgina Alder"
+],
+[
+"Mannkind",
+"Elias Alder"
+]
+],
+"w": "Die Ehefrauen verlieren ihren Namen an den des Mannes. Die Außenseiter bekommen Spott- und Rollennamen. Schon die Namen zeigen, wer im Dorf über wen verfügt.",
+"k": "Kap. 4, 5, 8 und 9",
+"tip": "Frauen heißen nach ihrem Ehemann.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Das Taufbuch nennt Seff und Nulf als Väter. Wer hat Elias und Peter dem Erzähler zufolge gezeugt?",
+"o": [
+"Kurat Elias Benzer",
+"Oskar Alder",
+"Haintz Lamparter",
+"Kurat Friedolin Beuerlein"
+],
+"a": 0,
+"w": "Beide Jungen tragen den Vornamen Elias: Johannes Elias und Peter Elias. Der Kurat hat seinen Namen in ihnen hinterlassen.",
+"k": "Kap. 5",
+"tip": "Vergleichen Sie die vollständigen Taufnamen der beiden Jungen.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Kapitel 5 heißt „Ein Vater seinen Kindern“. Worin liegt der Doppelsinn?",
+"o": [
+"Seff und Nulf teilen sich die Erziehung beider Jungen",
+"Der geistliche Vater der Gemeinde ist auch leiblicher Vater",
+"Gott wird als strenger Vater aller Eschberger gezeigt",
+"Der Erzähler nennt sich selbst Vater seiner Figuren"
+],
+"a": 1,
+"w": "Der Titel klingt fromm und ist zugleich bitter wörtlich gemeint. Solche doppelten Böden sind typisch für den Erzähler.",
+"k": "Kap. 5",
+"tip": "Wie redet eine Gemeinde ihren Priester an?",
+"h": null
+},
+{
+"t": "order",
+"q": "Bringen Sie die Dorfgeschichte in die Reihenfolge, in der sie geschieht (nicht: in der sie erzählt wird).",
+"i": [
+"Die Seelenzilli wird verfolgt",
+"Die Pfingstpredigt endet in einer Explosion",
+"Elias und Peter werden geboren",
+"Das Erste Feuer vernichtet das halbe Dorf",
+"Elias stirbt",
+"Das Dritte Feuer beendet das Dorf",
+"Cosmas stirbt als letzter Eschberger"
+],
+"w": "1785, 1800, 1803, 1815, 1825, 1892, 1912. Der Roman erzählt das Ende des Dorfes schon in Kapitel 2, lange vor der Geburt des Helden.",
+"k": "Kap. 2, 5, 9, 17 und 18",
+"tip": "Die Verfolgung liegt achtzehn Jahre vor der Geburt der beiden Jungen.",
+"h": null
+},
+{
+"t": "ki",
+"q": "KI-Prüfstand: Eine KI hat das Kapitel zusammengefasst. Klicken Sie alle Sätze an, die sachlich falsch sind.",
+"s": [
+[
+"Eschberg liegt im mittleren Vorarlberg.",
+0,
+""
+],
+[
+"Im Dorf leben drei große Familien.",
+1,
+"Es sind nur zwei Geschlechter: Alder und Lamparter."
+],
+[
+"Seff und Nulf sind Brüder und miteinander verfeindet.",
+0,
+""
+],
+[
+"Cosmas ist der älteste Sohn von Elias und Elsbeth.",
+1,
+"Cosmas ist der älteste Sohn von Elsbeth und Lukas Alder."
+],
+[
+"Zilli Lamparter überlebt ihre Verfolgung.",
+0,
+""
+]
+],
+"w": "KI-Texte klingen oft gerade dort sicher, wo sie raten. Verwandtschaft ist eine typische Fehlerquelle: Naheliegendes wird behauptet, nicht nachgelesen.",
+"k": "Kap. 2 und 5",
+"tip": "Zwei Sätze sind falsch.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Legen Sie Taufbuch und leibliche Abstammung nebeneinander. Was folgt daraus, soweit die genannten Eltern reichen?",
+"o": [
+"Elias und Elsbeth sind Halbgeschwister, Elias und Peter nur Nachbarskinder",
+"Elias und Peter sind Halbbrüder, Elias und Elsbeth haben keinen Elternteil gemeinsam",
+"Peter und Elsbeth sind nicht verwandt, Elias und Fritz sind Vollbrüder",
+"Elias und Peter sind Vollbrüder, beide sind Söhne der Seffin"
+],
+"a": 1,
+"w": "Elias stammt von Agathe und Benzer, Elsbeth von Virgina und Nulf. Die beiden gelten als Cousin und Cousine, sind es aber nur nach dem Taufbuch. Elias und Peter dagegen sind über Benzer Halbbrüder. Das Dorf weiß nicht, was der Leser weiß. (Der Erzähler betont zugleich, dass in Eschberg alle vielfach verwandt sind.)",
+"k": "Kap. 4 und 5",
+"tip": "Öffnen Sie die Stammtafel und schalten Sie zwischen Taufbuch und Erzählerwissen um.",
+"h": "H"
+}
+],
+"textfund": "Suchen Sie in Kapitel 2 oder 3 eine Stelle, an der der Erzähler die beiden Familien gemeinsam bewertet. Wie spricht er über sie, und wie über Elias?",
+"kip": "Du bist ein Archivar aus Eschberg im Jahr 1803. Ich frage dich nach den Familien Alder und Lamparter. Antworte nur mit dem, was ein Dorfbewohner wissen kann. Wenn du etwas nicht sicher weißt, sage es. Nenne am Ende drei Punkte, die ich im Roman nachprüfen soll.",
+"links": [
+"zum",
+"tschaikner"
+]
+},
+{
+"id": 2,
+"reg": "Gedackt 8′",
+"titel": "Im Gaden",
+"kap": "Kapitel 4 bis 8",
+"bild": "Gedackte Pfeifen sind oben verschlossen. Sie klingen leise und dunkel, obwohl derselbe Wind sie treibt. So lebt Elias im Gaden, der Schlafkammer unter dem Dach.",
+"intro": "Ein Kind ohne Lebenszeichen, das erst auf Gesang antwortet. Ein Fünfjähriger, der auf einmal alles hört. Eltern, die ihn wegsperren. Verfolgen Sie, wie ein Talent entsteht und zugleich versteckt wird.",
+"tasks": [
+{
+"t": "mc",
+"q": "Elias zeigt nach der Geburt kein Lebenszeichen. Worauf reagiert er schließlich?",
+"o": [
+"Auf den Schrei seines Bruders Fritz",
+"Auf das Te Deum, das die Hebamme singt",
+"Auf die Orgel in der Eschberger Kirche",
+"Auf das Geläut zum Johannistag"
+],
+"a": 1,
+"w": "Noch vor dem ersten Atemzug steht die Musik. Der Erzähler baut Elias’ Leben von Beginn an wie eine Heiligenlegende.",
+"k": "Kap. 4",
+"tip": "Es ist ein lateinischer Lobgesang.",
+"h": null
+},
+{
+"t": "order",
+"q": "Ordnen Sie Elias’ frühe Jahre.",
+"i": [
+"Geburt am Johannistag",
+"Doppeltaufe mit Peter",
+"Hörwunder am Stein",
+"Wegsperren im Gaden",
+"Dienst als Blasebalgtreter",
+"Rettung Elsbeths aus dem Feuer"
+],
+"w": "Zwischen Hörwunder und erster Arbeit an der Orgel liegt die Isolation. Das Talent wächst im Verborgenen.",
+"k": "Kap. 4 bis 9",
+"tip": "Das Wegsperren ist die Antwort der Eltern auf seine Verwandlung.",
+"h": null
+},
+{
+"t": "ms",
+"q": "Welche Folgen hat das Hörwunder für den fünfjährigen Elias? Mehrere Antworten sind richtig.",
+"o": [
+"Seine Augen färben sich gelb",
+"Seine Stimme wird tief wie ein Bass",
+"Er verliert die Sprache",
+"Sein Körper reift vor der Zeit",
+"Er hört, was sonst niemand hört"
+],
+"a": [
+0,
+1,
+3,
+4
+],
+"w": "Gabe und Entstellung kommen zusammen. Das Dorf sieht die gelben Augen. Das Gehör sieht es nicht.",
+"k": "Kap. 6",
+"tip": "Eine Antwort ist falsch.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Welcher Klang prägt sich Elias im Hörwunder so ein, dass er sein Leben bestimmt?",
+"o": [
+"Das Rauschen der Emmer",
+"Der Herzschlag der ungeborenen Elsbeth",
+"Die Glocke von Götzberg",
+"Das Spiel des Organisten Oskar"
+],
+"a": 1,
+"w": "Elias liebt Elsbeth, bevor sie geboren ist. Seine Liebe gilt zuerst einem Klang und erst später einem Menschen. Behalten Sie das für Level 4 im Ohr.",
+"k": "Kap. 6",
+"tip": "Der Klang stammt von einem Menschen, den es noch gar nicht zu sehen gibt.",
+"h": null
+},
+{
+"t": "match",
+"q": "Jeder Ort hat seine Figur und seine Bedeutung. Verbinden Sie.",
+"p": [
+[
+"Wasserverschliffener Stein",
+"Elias’ Ort: Offenbarung und Ende"
+],
+[
+"Petrifels",
+"Peters Ort: Plan zur Rache"
+],
+[
+"Gaden",
+"Kammer der Isolation"
+],
+[
+"Orgelempore",
+"Heimliche Schule bei Nacht"
+]
+],
+"w": "Wasser und Stein gehören zu Elias, Fels und Feuer zu Peter. Der Name Petrifels enthält Peter und erinnert an lateinisch petra, Fels.",
+"k": "Kap. 5 bis 9",
+"tip": "Einer der Orte trägt schon den Namen seiner Figur.",
+"h": null
+},
+{
+"t": "klang",
+"q": "Hörprobe: Wie viele Stimmen setzen nacheinander mit dem Thema ein?",
+"n": 1,
+"w": "Drei Stimmen, eine nach der anderen. So beginnt eine Fuge. Elias hört als Kind nicht eine Stimme, sondern alle zugleich.",
+"k": "Kap. 6 und 8",
+"tip": "Zählen Sie jeden neuen Einsatz des Themas, nicht die einzelnen Töne.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Wer hält während der Gadenzeit als einziges Kind regelmäßig zu Elias, und was macht diese Treue zweideutig?",
+"o": [
+"Fritz: Er kommt nur, weil er den Hof erben will",
+"Peter: Er ist fasziniert und bindet Elias an sich",
+"Lukas: Er sucht dabei die Nähe zu Elsbeth",
+"Philipp: Er ist selbst auf Hilfe angewiesen"
+],
+"a": 1,
+"w": "Peter ist der einzige Freund und bleibt es bis zum Tod. Aber seine Treue ist auch Besitzanspruch. Aus ihr folgen später das Schweigen über den Brand, die Demütigung Burgas und Elsbeths Ehe.",
+"k": "Kap. 7",
+"tip": "Es ist der Junge, der am selben Tag getauft wurde.",
+"h": "H"
+}
+],
+"textfund": "Suchen Sie in Kapitel 6 eine Passage, in der Hörbares wie etwas Sichtbares oder Fühlbares beschrieben wird. Benennen Sie die Mittel (Synästhesie, Neologismus, Steigerung) und ihre Wirkung.",
+"kip": "Beschreibe das Geräusch eines Gewitters einmal in sachlicher Sprache und einmal mit Synästhesien und selbst erfundenen Wörtern. Erkläre danach nicht, was besser ist. Stelle mir stattdessen drei Fragen, mit denen ich beide Fassungen an Kapitel 6 von „Schlafes Bruder“ messen kann.",
+"links": [
+"orgel",
+"brune"
+]
+},
+{
+"id": 3,
+"reg": "Trompete 8′",
+"titel": "Das Erste Feuer",
+"kap": "Kapitel 9 und 10",
+"bild": "Die Trompete ist ein Zungenregister: Ein schmales Metallblatt schwingt und macht den Ton scharf. In Eschberg sind es menschliche Zungen, die töten.",
+"intro": "Heiliger Abend 1815. Während der Christmette brennt das halbe Dorf. Ein Hof bleibt stehen, und er gehört einem Lamparter. Trennen Sie Tatsache und Gerücht, ehe das Gerücht schneller ist als Sie.",
+"tasks": [
+{
+"t": "sort",
+"q": "Tatsache der erzählten Welt oder Dorfgerücht?",
+"c": [
+"Tatsache",
+"Gerücht"
+],
+"i": [
+[
+"Peter hat den Brand gelegt",
+0
+],
+[
+"Roman Lamparter hat den Brand gelegt",
+1
+],
+[
+"Der Hof von Roman Lamparter blieb verschont",
+0
+],
+[
+"Zilli Lamparter ist eine Hexe",
+1
+],
+[
+"Nulf hat Peter den Arm gebrochen",
+0
+],
+[
+"Elias hat Elsbeth gerettet",
+0
+]
+],
+"w": "Der verschonte Hof ist ein wahrer Umstand. Zum Beweis wird er erst durch das Gerede. So arbeitet jedes Gerücht: Es hängt sich an etwas Richtiges.",
+"k": "Kap. 5 und 9",
+"tip": "Zwei der Aussagen sind nichts als Gerede.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Warum legt Peter das Feuer?",
+"o": [
+"Aus Neid auf Elias’ Gehör",
+"Aus Rache an seinem Vater Nulf",
+"Auf Befehl des Kuraten",
+"Aus Versehen beim Kerzenlicht"
+],
+"a": 1,
+"w": "Nulf hat dem Jungen wegen einer Nichtigkeit den Arm gebrochen. Gewalt im Haus Alder wird zur Gewalt gegen das ganze Dorf, und bezahlen muss dafür ein Lamparter.",
+"k": "Kap. 9",
+"tip": "Es geht um einen gebrochenen Arm.",
+"h": null
+},
+{
+"t": "order",
+"q": "Wie wird aus einem Umstand ein Mord? Ordnen Sie die Stufen.",
+"i": [
+"Ein Hof am Hang bleibt vom Feuer verschont",
+"Eine erfundene Geschichte macht die Runde",
+"Niemand prüft, alle glauben",
+"Männer überfallen Roman und töten ihn",
+"Nulf gibt das Haus zur Plünderung frei"
+],
+"w": "Die Plünderung zeigt nachträglich, wie nützlich das Gerücht war. Vergleichen Sie mit heutigen Falschmeldungen: Auch dort fragt selten jemand, wem sie nützt.",
+"k": "Kap. 9 und 10",
+"tip": "Am Ende steht der materielle Vorteil.",
+"h": null
+},
+{
+"t": "ms",
+"q": "Was verbindet Zillis Verfolgung (1785) mit Romans Ermordung (1815)? Mehrere Antworten sind richtig.",
+"o": [
+"Beide tragen den Namen Lamparter",
+"Beide leben abseits und gelten als sonderbar",
+"Beide sterben durch die Meute",
+"Eine Gruppe handelt ohne Prüfung der Vorwürfe",
+"Beide sind Zugezogene aus Feldberg"
+],
+"a": [
+0,
+1,
+3
+],
+"w": "Das Muster heißt Sündenbock. Zilli kommt mit dem Leben davon, Roman nicht. Die Gewalt steigert sich von einer Generation zur nächsten.",
+"k": "Kap. 5 und 9",
+"tip": "Nur eines der beiden Opfer überlebt.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Roman Lamparter ist der große Redner unter wortkargen Leuten. Was bedeutet sein Tod für das Dorf?",
+"o": [
+"Die Alder verlieren ihren Anführer",
+"Mit ihm stirbt auch die Sprache der Gemeinschaft",
+"Die Orgel verstummt für ein Jahr",
+"Der Kurat gewinnt seine Macht zurück"
+],
+"a": 1,
+"w": "Eschberg tötet den Einzigen, der reden kann wie gedruckt. Danach herrscht noch mehr Schweigen. Sprachlosigkeit ist im Roman eine Form von Schuld.",
+"k": "Kap. 9",
+"tip": "Denken Sie an den Namen des Registers: Zunge.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Im Film von 1995 fällt ein anderer der Meute zum Opfer. Wer nimmt dort Romans Platz ein?",
+"o": [
+"Der Köhler Michel",
+"Der Mesmer Haintz",
+"Der Lehrer Oskar",
+"Der Bauer Lukas"
+],
+"a": 0,
+"w": "Der Film legt Figuren zusammen. Dabei verschwindet Roman, der spottende Künstler. Überlegen Sie, was damit für das Thema Kunst und Dorf verloren geht.",
+"k": "Vergleich Roman und Film",
+"tip": "Er wird im Film von Jochen Nickel gespielt.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Elias kennt den Brandstifter und schweigt. Welches Motiv nennt der Roman, und welches Urteil lässt sich begründen?",
+"o": [
+"Er fürchtet sich vor Nulf und bleibt deshalb ganz ohne Schuld",
+"Er will seinen einzigen Freund nicht verlieren und wird dadurch mitschuldig",
+"Er hält Roman wirklich für den Täter und irrt sich",
+"Er hat es im Lärm überhört und erfährt es nie"
+],
+"a": 1,
+"w": "Das übermenschliche Gehör macht Elias zum Zeugen. Wer alles hört, kann sich nicht herausreden. Der Held ist also keine reine Opferfigur. Beide Häuser sollten hier zustimmen, bevor Sie antworten.",
+"k": "Kap. 9 und 10",
+"tip": "Peter ist der Einzige, der ihn je besucht hat.",
+"h": "H"
+}
+],
+"textfund": "Suchen Sie in Kapitel 9 die Stelle, an der das Gerücht entsteht. Untersuchen Sie Wortwahl und Redewiedergabe: Wer spricht? Wo wechselt die Rede ins Unpersönliche („man“, „es hieß“)?",
+"kip": "Schreibe eine kurze, erfundene Dorfmeldung vom 25. Dezember 1815, in der ein Verdacht als Tatsache dargestellt wird. Markiere danach selbst alle Stellen, an denen die Sprache täuscht. Ich vergleiche deine Markierungen mit meinen.",
+"links": [
+"tschaikner",
+"trailer",
+"florian"
+]
+},
+{
+"id": 4,
+"reg": "Flöte 4′",
+"titel": "Elsbeth und der Mondschein",
+"kap": "Kapitel 11 bis 13",
+"bild": "Die Flöte 4′ klingt eine Oktave höher als notiert: hell, weich und ein wenig unwirklich. So klingt Elias’ Liebe, und so weit entfernt ist sie von Elsbeth.",
+"intro": "Elias wird Organist, Lehrer und angesehener Mann. Er liebt Elsbeth mit aller Kraft und sagt es ihr nicht. Peter handelt inzwischen. Entwirren Sie, wer was will und wer es ausspricht.",
+"tasks": [
+{
+"t": "order",
+"q": "Elias’ Aufstieg und Elsbeths Entfernung: Ordnen Sie.",
+"i": [
+"Elias rettet Elsbeth aus dem Feuer",
+"Elias zerlegt und stimmt nachts die Orgel",
+"Oskars Fehlgriffe werden für alle hörbar",
+"Elias spielt am Ostertag und wird Organist",
+"Burga wird im Wald gedemütigt",
+"Elsbeth erwartet ein Kind von Lukas"
+],
+"w": "Während Elias in der Musik steigt, geht ihm Elsbeth verloren. Aufstieg und Verlust sind gegeneinander geführt wie zwei Stimmen.",
+"k": "Kap. 9 bis 13",
+"tip": "Die Demütigung Burgas gehört in das Kapitel „Das Weib im Mondschein“.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Warum scheitert der Organist Oskar Alder ausgerechnet an einer besseren Orgel?",
+"o": [
+"Ihm fehlen die neuen Noten aus Feldberg",
+"Das reine Instrument macht jeden Fehlgriff hörbar",
+"Elias weigert sich, den Balg zu treten",
+"Die Gemeinde verbietet ihm das Vorspiel"
+],
+"a": 1,
+"w": "Genauigkeit wird hier zur Gewalt. Elias wollte die Orgel heilen und zerstört dabei einen Menschen, der ihm den Unterricht aus Angst verweigert hatte. Oskar überlebt den Verlust seines Amtes nicht.",
+"k": "Kap. 11",
+"tip": "Was hört man auf einem verstimmten Instrument nicht?",
+"h": null
+},
+{
+"t": "match",
+"q": "Wer will was? Verbinden Sie Figur und Antrieb.",
+"p": [
+[
+"Peter",
+"Elias für sich behalten"
+],
+[
+"Elias",
+"Elsbeth lieben, ohne es ihr zu sagen"
+],
+[
+"Burga",
+"Lieben und geliebt werden"
+],
+[
+"Oskar",
+"Das eigene Amt schützen"
+],
+[
+"Wanderprediger",
+"Liebe ohne jeden Schlaf predigen"
+]
+],
+"w": "Fast alle Figuren suchen Nähe, kaum eine spricht darüber. Das Unausgesprochene treibt die Handlung.",
+"k": "Kap. 11 bis 13",
+"tip": "Zwei Figuren wollen einen Menschen festhalten. Nur eine davon handelt.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Der Wanderprediger setzt einen Gedanken in die Welt, der den ganzen Roman trägt. Welchen?",
+"o": [
+"Musik sei die Sprache der Engel",
+"Wer schlafe, der liebe nicht",
+"Feuer reinige die Sünder",
+"Armut öffne das Himmelreich"
+],
+"a": 1,
+"w": "Ein fahrender Redner liefert den Satz, an dem Elias sein Leben ausrichtet. Achten Sie auf die Quelle: Der Roman legt die größte Idee dem am wenigsten verlässlichen Sprecher in den Mund.",
+"k": "Kap. 1 und 11",
+"tip": "Vergleichen Sie die Überschrift von Kapitel 1.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Wie benutzt Peter Elias, um Burga Lamparter zu demütigen?",
+"o": [
+"Elias muss sie beim Kuraten anzeigen",
+"Elias muss die Stimme ihres geliebten Gottfried nachahmen",
+"Elias muss ein Spottlied auf sie komponieren",
+"Elias muss sie im Unterricht bloßstellen"
+],
+"a": 1,
+"w": "Elias kann jede Stimme annehmen. Diese Kunst dient hier der Grausamkeit. Burga ist nach Zilli und Roman die dritte Außenseiterin aus dem Haus Lamparter, an der sich das Dorf vergreift. Der Roman nennt sie zugleich gutmütig und lebensfroh.",
+"k": "Kap. 12",
+"tip": "Welche besondere Fähigkeit hat Elias am Stein trainiert?",
+"h": null
+},
+{
+"t": "ki",
+"q": "KI-Prüfstand: Klicken Sie alle sachlich falschen Sätze an.",
+"s": [
+[
+"Lukas Alder stammt vom reichsten Hof im Dorf.",
+0,
+""
+],
+[
+"Elias gesteht Elsbeth seine Liebe, und sie weist ihn ab.",
+1,
+"Elias schweigt. Seine Liebe zeigt sich nur in der Musik."
+],
+[
+"Peter fördert die Verbindung von Elsbeth und Lukas.",
+0,
+""
+],
+[
+"Elias weigert sich, auf Elsbeths Hochzeit zu spielen.",
+1,
+"Elias spielt auf der Hochzeit die Orgel."
+],
+[
+"Elias arbeitet auch als Dorflehrer.",
+0,
+""
+]
+],
+"w": "Die KI ergänzt, was in gewöhnlichen Liebesgeschichten geschieht: Geständnis und Weigerung. Der Roman verweigert beides.",
+"k": "Kap. 11 bis 13",
+"tip": "Achten Sie auf das, was in Liebesfilmen üblich wäre.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Peter führt Lukas und Elsbeth zusammen. Was erhofft er sich davon?",
+"o": [
+"Eine Versöhnung der Häuser Alder und Lamparter",
+"Dass Elias frei für ihn bleibt",
+"Den Erlös aus dem Verkauf des Hofes",
+"Dass Elias endlich nach Feldberg geht"
+],
+"a": 1,
+"w": "Peter entfernt die Rivalin, nicht den Rivalen. Elsbeth wird dabei wie ein Gegenstand verschoben. Lukas ist übrigens auch ein Alder: Das Haus heiratet in sich selbst hinein.",
+"k": "Kap. 13",
+"tip": "Peter liebt Elias und ist eifersüchtig.",
+"h": "H"
+}
+],
+"textfund": "Suchen Sie in Kapitel 11 oder 13 eine Szene, in der Elias etwas sagen könnte und es nicht tut. Schreiben Sie den Satz auf, den er verschweigt, und begründen Sie ihn am Text.",
+"kip": "Übernimm die Rolle von Elsbeth im Jahr 1825. Ich interviewe dich. Antworte nur aus dem, was Elsbeth im Roman wissen kann, und sage „Das weiß ich nicht“, wenn es darüber hinausgeht. Nach fünf Fragen tritt aus der Rolle heraus und nenne die Antworten, die du erfunden hast.",
+"links": [
+"felder",
+"brune"
+]
+},
+{
+"id": 5,
+"reg": "Vox humana 8′",
+"titel": "Gott fürchtet den Elias",
+"kap": "Kapitel 14 und 15",
+"bild": "Vox humana heißt „menschliche Stimme“. Das Register soll klingen, als sänge jemand in der Ferne. Hier schreit einer in einer leeren Kirche.",
+"intro": "Elias hat Elsbeth verloren und stellt Gott zur Rede. Danach ist alles anders: die Augen, das Herz, die Musik. Untersuchen Sie, was dieser Roman aus Bibel und Theologie macht.",
+"tasks": [
+{
+"t": "mc",
+"q": "Wo und wie klagt Elias Gott an?",
+"o": [
+"Am Petrifels im offenen Gewitter",
+"Allein und bei Nacht in der Eschberger Kirche",
+"Im Dom zu Feldberg vor den Musikern",
+"In einem Brief an Kurat Beuerlein"
+],
+"a": 1,
+"w": "Der Ort der Musik wird zum Gerichtssaal. Angeklagt ist Gott, und zwar wegen der Liebe, die er gegeben hat, ohne sie zu erfüllen.",
+"k": "Kap. 14",
+"tip": "Es ist der Raum, in dem er heimlich spielen lernte.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Elias erscheint ein Kind ohne Nabel. Wie lässt sich dieses Detail deuten?",
+"o": [
+"Es ist Philipp: ein Traumbild des Bruders, den Elias im Stich lässt",
+"Es wurde nie geboren: ein Zeichen für Gott und ein Echo der „Ungeborenen“",
+"Es ist Elsbeths Kind: ein Vorgriff auf Cosmas und das Ende des Dorfes",
+"Es ist Elias selbst: eine Erinnerung an seine Geburt ohne Lebenszeichen"
+],
+"a": 1,
+"w": "Wer keinen Nabel hat, hat keine Mutter. So kann nur ein Wesen aussehen, das nicht geboren wurde. Kapitel 3 heißt „Die Ungeborenen“ und meint die verhinderten Talente. Beide Bilder berühren sich.",
+"k": "Kap. 3 und 14",
+"tip": "Was verbindet jeden Menschen mit seiner Mutter, und welches Kapitel spricht davon?",
+"h": null
+},
+{
+"t": "ms",
+"q": "Was ist nach dieser Nacht verändert? Mehrere Antworten sind richtig.",
+"o": [
+"Seine Augen sind wieder grün",
+"Er empfindet keine Liebe mehr für Elsbeth",
+"Er wird Priester",
+"Er leidet an der neuen Leere"
+],
+"a": [
+0,
+1,
+3
+],
+"w": "Die Erlösung ist keine. Elias bekommt den Frieden, um den er gekämpft hat, und hält ihn nicht aus. Schmerz erscheint ihm besser als nichts.",
+"k": "Kap. 14 und 15",
+"tip": "Eine Antwort ist falsch.",
+"h": null
+},
+{
+"t": "match",
+"q": "Biblische Folien: Verbinden Sie Figur oder Tag mit dem, was Schneider daraus macht.",
+"p": [
+[
+"Johannes der Täufer",
+"Geburt am 24. Juni und erster Vorname"
+],
+[
+"Prophet Elija",
+"Zweiter Vorname, Nähe zu Feuer und Gottesbegegnung"
+],
+[
+"Hiob",
+"Ein Leidender verklagt Gott"
+],
+[
+"Petrus",
+"Name des Freundes und eines Felsens"
+]
+],
+"w": "Johannistag ist der 24. Juni. Elija (griechisch Elias) wird im Feuerwagen entrückt. Nach Matthäus 11,14 ist Johannes der wiederkehrende Elija. Der Vorname Johannes Elias verbindet also zwei Propheten. Der Erzähler überhäuft seinen Helden mit Heilszeichen und lässt ihn trotzdem scheitern.",
+"k": "Kap. 4 und 14",
+"tip": "„Elias“ ist die griechische Form eines hebräischen Namens.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Wie heißt die theologische Frage, warum ein guter und allmächtiger Gott Leid zulässt?",
+"o": [
+"Prädestination",
+"Theodizee",
+"Apotheose",
+"Häresie"
+],
+"a": 1,
+"w": "Den Begriff prägte Leibniz (1710). Auch die Prädestination, die Vorherbestimmung, spielt im Roman eine Rolle: Ist Elias’ Liebe zu Elsbeth verhängt oder gewählt?",
+"k": "Kap. 14",
+"tip": "Das Wort setzt sich aus griechisch theós (Gott) und díkē (Gerechtigkeit) zusammen.",
+"h": null
+},
+{
+"t": "match",
+"q": "Schneider verfremdet Orte seiner Heimat. Welcher wirkliche Ort steckt dahinter?",
+"p": [
+[
+"Feldberg",
+"Feldkirch"
+],
+[
+"Götzberg",
+"Götzis"
+],
+[
+"Dornberg",
+"Dornbirn"
+],
+[
+"Eschberg",
+"Meschach"
+]
+],
+"w": "Schneider ist in Meschach bei Götzis aufgewachsen. Die Namen sind nah genug, um echt zu wirken, und falsch genug, um jede Überprüfung ins Leere laufen zu lassen.",
+"k": "Kap. 2 und 15",
+"tip": "Tauschen Sie „-berg“ aus oder ergänzen Sie einen Anfangsbuchstaben.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Wer entdeckt Elias’ Können, und wer bringt ihn dazu, der Einladung zu folgen?",
+"o": [
+"Benzer entdeckt ihn, Seff schickt ihn",
+"Goller entdeckt ihn, Peter überredet ihn",
+"Beuerlein entdeckt ihn, Elsbeth bittet ihn",
+"Oskar entdeckt ihn, Lukas bezahlt ihn"
+],
+"a": 1,
+"w": "Der Fachmann kommt durch Zufall und zu spät. Den Schritt in die Welt stößt ausgerechnet Peter an, der Elias sonst festhält. Auch Peter ist also nicht auf eine Rolle festgelegt.",
+"k": "Kap. 15",
+"tip": "Der Entdecker ist Domorganist in Feldberg.",
+"h": "H"
+}
+],
+"textfund": "Lesen Sie Elias’ Anklage in Kapitel 14. Welche Sprechweisen wechseln sich ab (Gebet, Fluch, Gerichtsrede, Bitte)? Belegen Sie zwei davon.",
+"kip": "Führe mit mir ein Streitgespräch: Du verteidigst die Ansicht, dass Elias von Gott erlöst wird. Ich vertrete die Gegenposition. Fordere nach jedem meiner Beiträge einen Textbeleg. Erfinde selbst keine Zitate und kennzeichne, was du nicht belegen kannst.",
+"links": [
+"kiel",
+"interview"
+]
+},
+{
+"id": 6,
+"reg": "Mixtur 4-fach",
+"titel": "Das Orgelfest",
+"kap": "Kapitel 16",
+"bild": "Die Mixtur lässt zu jeder Taste mehrere hohe Pfeifen zugleich erklingen. In Feldberg mischt sich alles: Kunst und Leben, Bach und Bauernkind, Triumph und Todeswunsch.",
+"intro": "Der Dom zu Feldberg. Geschulte Organisten treten an, unter ihnen ein ungepflegter Autodidakt, der keine Noten lesen kann. Vor ihm liegt ein Choral, den er noch nie gehört hat.",
+"tasks": [
+{
+"t": "order",
+"q": "Ordnen Sie die Stationen des Wettspiels.",
+"i": [
+"Elias kommt verwahrlost im Dom an",
+"Andere Organisten spielen vor ihm",
+"Goller gibt ihm die Melodie des Chorals",
+"Elias extemporiert und fesselt den ganzen Dom",
+"Elias erhält die goldene Lyra"
+],
+"w": "Die Dramaturgie gleicht einem Märchen: Der Verachtete siegt. Der Erzähler erfüllt die Erwartung vollständig und entzieht ihr dann das glückliche Ende.",
+"k": "Kap. 16",
+"tip": "Elias spielt erst als Fünfter.",
+"h": null
+},
+{
+"t": "match",
+"q": "Vom Kirchenlied zum Roman: Wer hat was beigetragen?",
+"p": [
+[
+"Johann Franck",
+"Text des Liedes „Du, o schönes Weltgebäude“, 1653"
+],
+[
+"Johann Crüger",
+"Melodie des Liedes"
+],
+[
+"Johann Sebastian Bach",
+"Schlusschoral der Kreuzstab-Kantate BWV 56, 1726"
+],
+[
+"Robert Schneider",
+"Romantitel aus der sechsten Strophe, 1992"
+],
+[
+"Enjott Schneider",
+"Orgeltoccata zum Film, 1995"
+]
+],
+"w": "Der Titel ist ein Zitat. Schon mit den ersten beiden Wörtern stellt sich der Roman in eine Kette von Aneignungen. Der Filmkomponist trägt zufällig denselben Nachnamen wie der Autor.",
+"k": "Titel und Kap. 16",
+"tip": "Der Liedtext ist älter als Bach.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Welches Bild bestimmt die Choralstrophe, aus der der Romantitel stammt?",
+"o": [
+"Das Leben als Schifffahrt, der Tod als Ankunft im Hafen",
+"Das Leben als Theater, der Tod als Vorhang",
+"Das Leben als Weinberg, der Tod als Ernte",
+"Das Leben als Krieg, der Tod als Frieden"
+],
+"a": 0,
+"w": "Die Strophe bittet den Tod, das Ruder des Schiffleins zu lösen und es in den sicheren Hafen zu bringen. Im 17. Jahrhundert ist das christlich gemeint: Der Hafen ist bei Gott. Elias deutet die Worte um und bezieht sie auf Elsbeth.",
+"k": "Kap. 16",
+"tip": "Im Text kommt das Wort „Ruder“ vor.",
+"h": null
+},
+{
+"t": "klang",
+"q": "Hörprobe: Sie hören ein Thema zweimal. Was ist beim zweiten Mal damit geschehen?",
+"n": 2,
+"w": "Krebs: Das Thema läuft rückwärts. Solche Künste gehören zum Handwerk des Kontrapunkts. Auch der Roman läuft rückwärts, denn er beginnt mit dem Ende.",
+"k": "Kap. 2 und 16",
+"tip": "Achten Sie auf den Anfangston des ersten und den Schlusston des zweiten Durchgangs.",
+"h": null
+},
+{
+"t": "match",
+"q": "Fachbegriffe der Orgelmusik: Verbinden Sie.",
+"p": [
+[
+"Extemporieren",
+"Aus dem Stegreif gestalten"
+],
+[
+"Fuge",
+"Ein Thema wandert nacheinander durch alle Stimmen"
+],
+[
+"Toccata",
+"Freies, virtuoses Tastenstück"
+],
+[
+"Pedal",
+"Klaviatur für die Füße, meist die Bassstimme"
+],
+[
+"Choralbearbeitung",
+"Kunstvoller Satz über eine Kirchenliedmelodie"
+]
+],
+"w": "Elias erschließt sich diese Formen, indem er den anderen zuhört. Der Roman zeigt Lernen hier als reines Hören.",
+"k": "Kap. 16",
+"tip": "Eines der Wörter hängt mit italienisch toccare, berühren, zusammen.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Was geschieht mit Elias, während er spielt?",
+"o": [
+"Er beschließt, in Feldberg zu bleiben und dort Musik zu studieren",
+"Er durchlebt sein Leben noch einmal, und die Liebe zu Elsbeth kehrt zurück",
+"Er vergibt im Stillen allen, die ihn als Kind verspottet haben",
+"Er verliert sein Gehör und spielt aus dem Gedächtnis"
+],
+"a": 1,
+"w": "Musik ist hier Erinnerung. Sie holt zurück, was Elias in Kapitel 14 verloren hat, und führt zu dem Entschluss, der ihn das Leben kostet. Der größte Erfolg wird zum Wendepunkt nach unten.",
+"k": "Kap. 16",
+"tip": "Was fehlte ihm seit der Nacht in der Kirche?",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Ein Naturtalent ohne Notenkenntnis besiegt die Ausgebildeten. Wie lässt sich das am besten einordnen?",
+"o": [
+"Als historisch belegter Fall, den der Autor in Feldkircher Akten gefunden hat",
+"Als Geniemythos um 1800, den der Roman bis zur Übertreibung ausreizt",
+"Als Kritik an Bach, dessen Musik den Bauern fremd bleiben muss",
+"Als Beweis, dass Unterricht einem Talent grundsätzlich schadet"
+],
+"a": 1,
+"w": "Das Genie schafft nach dieser Vorstellung aus sich selbst und braucht keine Regeln. Der Erzähler treibt den Gedanken so weit, dass man ihn bewundern und belächeln kann. Diese doppelte Lesart ist gewollt.",
+"k": "Kap. 3 und 16",
+"tip": "Denken Sie an die Literatur um 1770 und um 1800.",
+"h": "H"
+}
+],
+"textfund": "Wählen Sie einen Abschnitt der Improvisation. Wie wird Musik in Sprache verwandelt? Achten Sie auf Satzlänge, Verben, Fachwörter und Vergleiche. Hören Sie danach den Choral aus BWV 56.",
+"kip": "Erkläre mir in höchstens 120 Wörtern, was eine Fuge ist. Übertrage das Prinzip dann auf einen Erzähltext mit drei Figuren. Nenne eine Stelle, an der dein Vergleich nicht passt.",
+"links": [
+"bwv56",
+"toccata",
+"orgel"
+]
+},
+{
+"id": 7,
+"reg": "Subbass 16′",
+"titel": "Schlafes Bruder",
+"kap": "Kapitel 17 bis 19",
+"bild": "Der Subbass ist das tiefste Register im Spiel. Man hört ihn weniger, als dass man ihn spürt. Er trägt die letzten Kapitel.",
+"intro": "Der Roman erzählt vom Tod seines Helden. In diesem Level geht es um Deutung: um die Herkunft des Titelbildes, um den Irrtum, dem Elias folgt, und um die Menschen, die zurückbleiben.",
+"hilfe": true,
+"tasks": [
+{
+"t": "mc",
+"q": "Welche antike Vorstellung steht hinter dem Titel „Schlafes Bruder“?",
+"o": [
+"Hypnos und Thanatos sind Brüder, Söhne der Nacht",
+"Orpheus und Eurydike werden im Schlaf getrennt",
+"Kastor und Pollux teilen sich die Unterwelt",
+"Morpheus und Hermes führen die Träumenden"
+],
+"a": 0,
+"w": "Hypnos ist der Schlaf, Thanatos der Tod. Bei Hesiod gebiert die Nacht beide. Bei Homer sind sie Zwillinge.",
+"k": "Titel und Kap. 17",
+"tip": "Der Bruder des Schlafes ist …",
+"h": null
+},
+{
+"t": "match",
+"q": "Das Bild vom Tod wandert durch die Epochen. Verbinden Sie.",
+"p": [
+[
+"Hesiod, Theogonie",
+"Die Nacht bringt Schlaf und Tod hervor"
+],
+[
+"Homer, Ilias, 16. Gesang",
+"Schlaf und Tod tragen Sarpedon heim"
+],
+[
+"Lessing, 1769",
+"Der Tod ist kein Gerippe, er gleicht dem Schlaf"
+],
+[
+"Franck, 1653",
+"Der Tod führt das Schiff in den Hafen"
+],
+[
+"Novalis, 1800",
+"Die Nacht wird zur ersehnten Geliebten"
+]
+],
+"w": "Lessings Schrift heißt „Wie die Alten den Tod gebildet“, Novalis’ Text „Hymnen an die Nacht“. Der Roman ruft diese schönen Todesbilder auf und stellt ihnen ein qualvolles Sterben gegenüber. So prüft er sie.",
+"k": "Kap. 16 und 17",
+"tip": "Einer der Autoren schrieb eine kunsttheoretische Streitschrift.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Elias hält Wachbleiben für den Beweis vollkommener Liebe. Was im Roman spricht am stärksten gegen ihn?",
+"o": [
+"Der Domorganist Goller widerspricht ihm öffentlich",
+"Elsbeth weiß nichts davon, das Opfer erreicht sie nie",
+"Kurat Beuerlein hat Schlaflosigkeit verboten",
+"Peter hält Schlaf für die höchste Form der Liebe"
+],
+"a": 1,
+"w": "Liebe ist für Elias ein Verhältnis zu einem Klang, nicht zu einer Person, die antworten darf. Der Erzähler bewundert ihn und lässt zugleich erkennen, wie einsam und falsch dieser Schluss ist.",
+"k": "Kap. 17 und 19",
+"tip": "Wer müsste von der Liebe erfahren, damit sie eine Beziehung wird?",
+"h": null
+},
+{
+"t": "mc",
+"q": "Was verändert sich an Peter nach Elias’ Tod?",
+"o": [
+"Er verlässt das Dorf und wird Organist",
+"Seine Grausamkeit hört auf",
+"Er klagt Lukas vor Gericht an",
+"Er baut die abgebrannte Kirche wieder auf"
+],
+"a": 1,
+"w": "Peter begleitet, begräbt und schweigt. Der Mensch, der Tiere und Menschen gequält hat, wandelt sich. Der Roman erklärt das kaum und lässt die Frage offen, ob Schuld so getilgt werden kann.",
+"k": "Kap. 18",
+"tip": "Denken Sie an sein Verhalten gegenüber Tieren.",
+"h": null
+},
+{
+"t": "order",
+"q": "Nach Elias: Ordnen Sie, was geschieht.",
+"i": [
+"Peter begräbt Elias",
+"Elsbeth erzählt ihren Kindern von Elias",
+"Peter stirbt mit 38 Jahren",
+"Das Dritte Feuer zerstört Eschberg",
+"Cosmas stirbt als Letzter"
+],
+"w": "Der Roman stellt die Szene mit Elsbeth an den Schluss, obwohl das Dorf da schon ausgelöscht ist. Er endet mit einer Frage, nicht mit der Katastrophe.",
+"k": "Kap. 2, 18 und 19",
+"tip": "Peter wurde 1803 geboren.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Im letzten Kapitel fragt Cosmas seine Mutter, was Liebe meine. Warum ist gerade er der Fragende?",
+"o": [
+"Er ist Elias’ heimlicher Sohn, was erst hier enthüllt wird",
+"Er ist der letzte Eschberger aus Kapitel 2, so schließt sich der Rahmen",
+"Er wird später Organist in Feldberg und setzt das Werk fort",
+"Er ist als alter Mann der Erzähler, der hier spricht"
+],
+"a": 1,
+"w": "Am Anfang verhungert ein alter Mann allein. Am Ende steht er als Kind da und fragt nach der Liebe. Eine Antwort bekommt er nicht. Wer die Klammer erkennt, liest beide Kapitel neu.",
+"k": "Kap. 2 und 19",
+"tip": "Schlagen Sie den ersten Satz von Kapitel 2 nach.",
+"h": null
+},
+{
+"t": "ms",
+"q": "Handschlag: Der Erzähler nennt Elias’ Leben eine Kette von Unterlassungen. Welche lassen sich belegen? Mehrere Antworten sind richtig.",
+"o": [
+"Die Eltern sperren ihn aus Scham weg",
+"Oskar verweigert ihm den Unterricht",
+"Der Vater lehnt eine Förderung in Feldberg ab",
+"Goller verspottet ihn und schickt ihn fort",
+"Elias selbst spricht seine Liebe nie aus"
+],
+"a": [
+0,
+1,
+2,
+4
+],
+"w": "Niemand allein ist schuld, und niemand ist ganz unbeteiligt. Auch Elias unterlässt etwas. Fragen Sie weiter: Wer hätte an welcher Stelle mit einem einzigen Satz etwas ändern können?",
+"k": "Kap. 3, 7, 8 und 11",
+"tip": "Nur eine Aussage ist falsch.",
+"h": "H"
+}
+],
+"textfund": "Vergleichen Sie Kapitel 1 und Kapitel 19. Was behauptet der Anfang über die Liebe, was lässt der Schluss offen?",
+"kip": "Stelle zwei Deutungen des Romanschlusses gegenüber: (1) Elsbeth hat Elias vergessen, (2) Elsbeth bewahrt ihn in einer Geschichte. Gib für beide nur an, welche Art von Textstelle ich suchen müsste. Zitiere nicht aus dem Gedächtnis.",
+"links": [
+"schmeink",
+"lessing",
+"herder"
+]
+},
+{
+"id": 8,
+"reg": "Tremulant",
+"titel": "In der Werkstatt des Erzählers",
+"kap": "der ganze Roman",
+"bild": "Der Tremulant lässt den Wind schwanken, sodass jeder Ton leicht bebt. Der Erzähler tut dasselbe mit der Wahrheit.",
+"intro": "Wer erzählt hier eigentlich, und warum sollte man ihm glauben? Zum Schluss untersuchen Sie die Machart: Rahmen, Sprache, Zitatkunst und das, was man postmodern nennt.",
+"tasks": [
+{
+"t": "ms",
+"q": "Wie lässt sich der Erzähler beschreiben? Mehrere Antworten sind richtig.",
+"o": [
+"Er spricht als „wir“ und tritt als Chronist auf",
+"Er weiß mehr, als ein Chronist wissen kann",
+"Er ist eine Figur aus dem Haus Lamparter",
+"Er kommentiert, wertet und spricht die Leser an"
+],
+"a": [
+0,
+1,
+3
+],
+"w": "Er behauptet, nur zu berichten, und kennt doch die geheimsten Gedanken. Dieser Widerspruch ist Absicht: Der auktoriale Erzähler wird nachgeahmt und zugleich verdächtig gemacht.",
+"k": "Kap. 1 bis 3",
+"tip": "Eine Aussage gibt ihm eine Verwandtschaft, die er nicht hat.",
+"h": null
+},
+{
+"t": "mc",
+"q": "Schon der erste Satz verrät den Tod des Helden. Welche Wirkung hat das vor allem?",
+"o": [
+"Die Spannung richtet sich auf das Wie und Warum",
+"Der Roman wird dadurch zum Kriminalroman",
+"Die Leser sollen die Mitte überspringen",
+"Elias erscheint dadurch als Nebenfigur"
+],
+"a": 0,
+"w": "Statt „Was geschieht?“ fragt man „Wie konnte es so weit kommen?“. Damit rückt die Verantwortung der Beteiligten in den Mittelpunkt.",
+"k": "Kap. 1",
+"tip": "Welche Frage bleibt, wenn man das Ende kennt?",
+"h": null
+},
+{
+"t": "match",
+"q": "Der Bau ist symmetrisch. Verbinden Sie, was sich spiegelt.",
+"p": [
+[
+"Kap. 1: Wer liebt, schläft nicht",
+"Kap. 19: Frau Mutter, was meint Liebe?"
+],
+[
+"Kap. 2: Das letzte Kapitel",
+"Kap. 18: Die Auslöschung"
+],
+[
+"Kap. 6: Das Hörwunder am Stein",
+"Kap. 17: Das Ende am Stein"
+],
+[
+"Kap. 8: Heimliches Spiel im Dorf",
+"Kap. 16: Öffentliches Spiel im Dom"
+]
+],
+"w": "19 Kapitel, in der Mitte steht das zehnte: „Der Winter 1815“, die Zeit nach Feuer und Mord. Ein Roman, der wie ein Musikstück gebaut ist, legt sein Schweigen in die Mitte. (Diese Zuordnung ist ein Deutungsvorschlag. Finden Sie Gegenbeispiele.)",
+"k": "Aufbau",
+"tip": "Suchen Sie gemeinsame Stichwörter oder Orte.",
+"h": null
+},
+{
+"t": "match",
+"q": "Postmoderne Verfahren: Verbinden Sie Begriff und Beispiel.",
+"p": [
+[
+"Intertextualität",
+"Der Titel stammt aus einem Kirchenlied"
+],
+[
+"Mehrfachkodierung",
+"Spannende Liebesgeschichte und Spiel für Kenner in einem"
+],
+[
+"Pastiche",
+"Nachahmung einer altertümlichen Chroniksprache"
+],
+[
+"Gattungsmischung",
+"Dorfgeschichte, Künstlerroman und Heiligenlegende zugleich"
+],
+[
+"Unzuverlässigkeit",
+"Ein Chronist, der das Unwissbare weiß"
+]
+],
+"w": "Keines dieser Verfahren ist neu. Postmodern ist der bewusste, oft ironische Umgang damit. Der Roman will gefallen und zugleich durchschaut werden.",
+"k": "Ganzer Roman",
+"tip": "Pastiche bedeutet: Nachahmung eines Stils.",
+"h": null
+},
+{
+"t": "sort",
+"q": "Süskinds „Das Parfum“ (1985) wird oft zum Vergleich herangezogen. Ordnen Sie zu.",
+"c": [
+"Das Parfum",
+"Schlafes Bruder",
+"Beide"
+],
+"i": [
+[
+"Übermenschlicher Geruchssinn",
+0
+],
+[
+"Übermenschliches Gehör",
+1
+],
+[
+"Ironischer, allwissender Erzähler",
+2
+],
+[
+"Frankreich im 18. Jahrhundert",
+0
+],
+[
+"Vorarlberg im 19. Jahrhundert",
+1
+],
+[
+"Verkanntes Genie als Außenseiter",
+2
+],
+[
+"Der Held wird zum Serienmörder",
+0
+]
+],
+"w": "Die Nähe hat Schneider Kritik und Aufmerksamkeit zugleich gebracht. Der wichtigste Unterschied: Grenouille will Macht über andere, Elias will lieben und richtet sich gegen sich selbst.",
+"k": "Vergleich",
+"tip": "Nur zwei Aussagen passen auf beide Romane.",
+"h": null
+},
+{
+"t": "sort",
+"q": "Kunstgriff oder Kitsch? Ordnen Sie die Argumente aus dem Streit der Kritik.",
+"c": [
+"Spricht für bewusstes Spiel",
+"Spricht für Kitschverdacht"
+],
+"i": [
+[
+"Übertreibungen werden vom Erzähler selbst entlarvt",
+0
+],
+[
+"Gefühle werden nur gesteigert, nicht gebrochen",
+1
+],
+[
+"Gattungen werden zitiert und gegeneinander gestellt",
+0
+],
+[
+"Dialekt und Dorf dienen bloß als Kulisse",
+1
+],
+[
+"Der Schluss lässt die Frage nach der Liebe offen",
+0
+]
+],
+"w": "Die Kritik ist sich bis heute nicht einig, ob die Ironie durchgehalten wird. Genau deshalb eignet sich die Frage für eine Erörterung: Beide Seiten haben Textstellen.",
+"k": "Rezeption",
+"tip": "Fragen Sie bei jedem Argument: Schafft es Abstand oder verringert es ihn?",
+"h": null
+},
+{
+"t": "mc",
+"q": "Handschlag: Vilsmaiers Film (1995) erzählt geradlinig und ohne den Chronisten. Was geht dadurch am ehesten verloren?",
+"o": [
+"Die Liebesgeschichte und die Musik",
+"Die ironische Distanz und das Wissen um das Ende",
+"Die Bergwelt und die Armut des Dorfes",
+"Die Eifersucht Peters und seine Tat"
+],
+"a": 1,
+"w": "Bilder zeigen, sie kommentieren kaum. Ohne den Erzähler wird aus dem Spiel mit dem Mythos leicht der Mythos selbst. Allerdings gewinnt der Film etwas, was kein Buch kann: Man hört die Orgel.",
+"k": "Vergleich Roman und Film",
+"tip": "Was kann nur die Stimme des Erzählers leisten?",
+"h": "H"
+}
+],
+"textfund": "Wählen Sie eine Stelle, an der der Erzähler sich einmischt. Schreiben Sie den Abschnitt ohne diese Einmischung neu. Was gewinnt, was verliert der Text?",
+"kip": "Schreibe acht Sätze über einen Jungen, der jede Farbe hören kann, im Stil einer altertümlichen Dorfchronik. Der Erzähler soll sich an einer Stelle verraten. Ich versuche danach, das Pastiche zu entlarven und mit „Schlafes Bruder“ zu vergleichen.",
+"links": [
+"kiel",
+"spiegl",
+"vazsonyi",
+"florian"
+]
+}
+],
+"thesen": [
+"Eschberg macht Elias zum „Ungeborenen“. Die Verantwortung liegt vor allem beim Dorf.",
+"Der Roman zeigt Elias’ Liebesidee als tödlichen Irrtum, nicht als Vorbild.",
+"Der Roman spielt mit dem Geniemythos, statt an ihn zu glauben."
+],
+"belege": [
+[
+"Die Eltern sperren den Jungen im Gaden weg.",
+0
+],
+[
+"Oskar verweigert den Unterricht aus Angst um sein Amt.",
+0
+],
+[
+"Der Vater lehnt die Förderung in Feldberg ab.",
+0
+],
+[
+"Elsbeth erfährt nie, was Elias für sie empfindet.",
+1
+],
+[
+"Der Leitsatz stammt von einem durchziehenden Wanderprediger.",
+1
+],
+[
+"Cosmas’ Frage nach der Liebe bleibt ohne Antwort.",
+1
+],
+[
+"Ein Autodidakt ohne Notenkenntnis übertrifft alle Ausgebildeten.",
+2
+],
+[
+"Der Erzähler überhäuft Elias mit Wundern und Heilszeichen.",
+2
+],
+[
+"Der Roman zitiert Legende, Künstlerroman und Kirchenlied zugleich.",
+2
+]
+],
+"fig": [
+[
+"elias",
+"Johannes Elias Alder",
+"A",
+"Musiker, Organist, Lehrer",
+"Laut Taufbuch Sohn von Seff und Agathe, leiblich Sohn des Kuraten Benzer. Hört alles, liest keine Noten, spricht das Wichtigste nicht aus.",
+"4 bis 17",
+"Absolutes Ohr: Eine Klangkarte zählt doppelt."
+],
+[
+"peter",
+"Peter Elias Alder",
+"A",
+"Bauer, Brandstifter, Freund",
+"Gilt als Nulfs Sohn, leiblich Sohn Benzers und damit Elias’ Halbbruder. Grausam und treu zugleich.",
+"5 bis 18",
+"Zündeln: Gerücht +1, dafür noch einmal würfeln."
+],
+[
+"elsbeth",
+"Elsbeth Alder",
+"A",
+"Peters Schwester",
+"Tochter von Nulf und Virgina. Wird geliebt, ohne es zu erfahren. Heiratet Lukas und bekommt sechs Kinder.",
+"7 bis 19",
+"Erzählerin: Eine gelöste Karte noch einmal vortragen, Gerücht −1."
+],
+[
+"seff",
+"Joseph „Seff“ Alder",
+"A",
+"Bauer, Ziehvater",
+"Wortkarg, Nulfs Bruder und Feind. Führt die Meute gegen Roman Lamparter an.",
+"4 bis 14",
+"Schweigen: Eine Gerüchtkarte ungelesen ablegen."
+],
+[
+"agathe",
+"Agathe „Seffin“ Alder",
+"A",
+"Bäuerin, Mutter",
+"Mutter von Fritz, Elias und Philipp. Kann das fremde Kind nicht annehmen.",
+"4 bis 14",
+"Verschließen: Eine Frage zurücklegen und neu ziehen."
+],
+[
+"nulf",
+"Arnulf „Nulf“ Alder",
+"A",
+"Bauer",
+"Seffs Bruder. Bricht Peter den Arm und gibt nach dem Mord Romans Haus zur Plünderung frei.",
+"5 bis 12",
+"Plündern: 1 Wind vom anderen Haus nehmen, Gerücht +1."
+],
+[
+"virgina",
+"Virgina „Nulfin“ Alder",
+"A",
+"Bäuerin, Mutter",
+"Mutter von Peter (leiblicher Vater: Benzer) und Elsbeth (Vater: Nulf).",
+"5 bis 12",
+"Mitwisserin: Beim anderen Haus eine Antwort erfragen."
+],
+[
+"oskar",
+"Oskar Alder",
+"A",
+"Organist und Lehrer",
+"Elias’ Onkel. Fürchtet das Talent des Jungen und verweigert den Unterricht.",
+"8 bis 11",
+"Schulmeister: Dem anderen Haus einen Tipp verkaufen (1 Wind)."
+],
+[
+"philipp",
+"Philipp Alder",
+"A",
+"Elias’ jüngerer Bruder",
+"Hat eine geistige Behinderung. Elias kümmert sich um ihn und erkennt seine Musikalität.",
+"11 bis 15",
+"Zuhören: Beide Häuser erhalten 1 Wind."
+],
+[
+"fritz",
+"Fritz Alder",
+"A",
+"Ältester Sohn von Seff",
+"Der Unauffällige. Der Erzähler nennt ihn unbedeutend.",
+"4 bis 13",
+"Übersehen: Ein Gerüchtfeld ohne Folgen betreten."
+],
+[
+"lukas",
+"Lukas Alder",
+"A",
+"Bauer vom reichsten Hof",
+"Kräftig, nicht roh. Wird von Peter mit Elsbeth zusammengeführt.",
+"13 bis 19",
+"Hoferbe: Startet mit 1 Wind mehr."
+],
+[
+"cosmas",
+"Cosmas Alder",
+"A",
+"Der letzte Eschberger",
+"Ältester Sohn von Elsbeth und Lukas. Stirbt 1912 allein. Stellt als Kind die letzte Frage des Romans.",
+"2 und 19",
+"Der Letzte: Beim dritten Feuer einmal alles auf Gerücht 3 setzen."
+],
+[
+"zilli",
+"Zilli „Seelenzilli“ Lamparter",
+"L",
+"Bewohnerin des höchsten Hofes",
+"Gilt als Verkünderin der Verstorbenen. Wird 1785 nach einer Predigt als Hexe verfolgt und überlebt.",
+"5",
+"Seherin: Vor der Antwort die Kapitelangabe nennen lassen."
+],
+[
+"roman",
+"Roman „Meistenteils“ Lamparter",
+"L",
+"Schnitzer, Redner, Spötter",
+"Der Künstler des Dorfes. Wird für Peters Brand ermordet.",
+"9 und 10",
+"Redner: Eine Antwort nach dem Vorlesen einmal korrigieren."
+],
+[
+"burga",
+"Burga Lamparter",
+"L",
+"Lebt am Rand des Dorfes",
+"Gutmütig, lebensfroh, verachtet. Wird durch Elias’ Stimmkunst getäuscht und gedemütigt.",
+"12",
+"Großmut: 1 Wind verschenken, Gerücht −2."
+],
+[
+"haintz",
+"Haintz Lamparter",
+"L",
+"Mesmer",
+"Kirchendiener des Kuraten. Verliert bei der Pfingstexplosion sein Augenlicht.",
+"2 und 5",
+"Kirchenschlüssel: Ein Handschlagfeld vorzeitig öffnen."
+],
+[
+"warmund",
+"Warmund Lamparter",
+"L",
+"Blasebalgtreter",
+"Stürzt betrunken von der Empore zu Tode. Sein Platz an der Orgel fällt an Elias.",
+"8",
+"Balgtreter: Einmal pro Runde 1 Wind mehr nach richtiger Antwort."
+],
+[
+"michel",
+"Michel Lamparter, der Köhler",
+"L",
+"Köhler und Versemacher",
+"Warmunds Bruder. Findet Elias am Morgen nach der Nacht in der Kirche. Im Film ist er das Opfer der Meute.",
+"8 bis 15",
+"Verse: Wer zur Antwort reimt, erhält 1 Wind extra."
+]
+],
+"figx": [
+[
+"benzer",
+"Kurat Elias Benzer",
+"X",
+"Geistlicher",
+"Fanatischer Feuerprediger. Leiblicher Vater von Elias und Peter.",
+"5",
+""
+],
+[
+"beuerlein",
+"Kurat Friedolin Beuerlein",
+"X",
+"Geistlicher",
+"Benzers Nachfolger. Zunehmend vergesslich, fördert Elias als Lektor.",
+"8 bis 15",
+""
+],
+[
+"goller",
+"Bruno Goller",
+"X",
+"Domorganist in Feldberg",
+"Entdeckt Elias und lädt ihn zum Orgelfest ein.",
+"15 und 16",
+""
+]
+],
+"links": {
+"reclam": [
+"Verlagsseite des Romans (Reclam 2026)",
+"https://www.reclam.de/produktdetail/schlafes-bruder-9783150208045",
+"Ausgabe mit Nachwort von Rainer Moritz"
+],
+"zum": [
+"Inhaltstabelle aller 19 Kapitel (ZUM)",
+"https://www.zum.de/Faecher/D/BW/gym/schneider/tabelle.htm",
+"Kapitel, Jahreszahlen, Kurzinhalt; für Gymnasien in BW entstanden"
+],
+"tschaikner": [
+"Tschaikner: Hexenverfolgungen in Vorarlberg (PDF)",
+"https://www.malingesellschaft.at/buchscans/Damit%20d%20Boese%20ausgerottet%20werde-ocr_verr.pdf",
+"Historische Studie zum Hintergrund von Benzers Predigten"
+],
+"orgel": [
+"Die Orgel: Aufbau und Register (Lernhelfer)",
+"https://www.lernhelfer.de/index.php/schuelerlexikon/musik/artikel/orgel",
+"Pfeifen, Balg, Manual, Pedal, Register"
+],
+"brune": [
+"Brune: Roman und Film im Vergleich (Leseprobe)",
+"https://www.hausarbeiten.de/document/48199",
+"Examensarbeit Bonn 2004, u. a. zum Hörwunder"
+],
+"trailer": [
+"Film: Kinotrailer 1995 (YouTube)",
+"https://www.youtube.com/watch?v=ySR5N1q_9wA",
+"Regie: Joseph Vilsmaier; FSK 12"
+],
+"making": [
+"Film: Bericht von den Dreharbeiten (YouTube)",
+"https://www.youtube.com/watch?v=bR2dirv5Dis",
+"Gaschurn im Montafon"
+],
+"toccata": [
+"Film: Enjott Schneider erklärt die Toccata (YouTube)",
+"https://www.youtube.com/watch?v=8CahHOh17X4",
+"Wie die berühmte Filmmusik entstand"
+],
+"bwv56": [
+"Musik: Bachs Kreuzstab-Kantate BWV 56 (Bachvereniging)",
+"https://www.bachvereniging.nl/en/bwv/bwv-56",
+"Video, Text und Hintergrund; Choral am Schluss"
+],
+"felder": [
+"Franz Michael Felder, Bauer und Dichter (Deutsche Biographie)",
+"https://www.deutsche-biographie.de/sfz15747.html",
+"Ein wirkliches Vorarlberger Gegenbild"
+],
+"kiel": [
+"Universität Kiel: Deutschsprachige Texte der Postmoderne",
+"https://www.litwiss-online.uni-kiel.de/postmoderne-philosophie-und-literatur/postmoderne-literatur/deutschsprachige-texte-der-postmoderne/",
+"Mit eigenem Abschnitt zu „Schlafes Bruder“"
+],
+"interview": [
+"Robert Schneider im Gespräch (VOL.AT, 2025)",
+"https://www.vol.at/robert-schneider-ueber-die-gefahr-des-erfolgs/9664952",
+"Über Erfolg und Scheitern; vermutlich nur teilweise frei lesbar"
+],
+"schmeink": [
+"Schmeink: Hypnos und Thanatos (PDF)",
+"http://wortraub.com/wp-content/uploads/2011/08/Schmeink-Lars-Hypnos-und-Thanatos.pdf",
+"Fachaufsatz zu den Todesbildern des Romans"
+],
+"lessing": [
+"Lessing: Laokoon XI, Schlaf und Tod als Zwillinge",
+"https://projekt-gutenberg.org/authors/gotthold-ephraim-lessing/books/gotthold-ephraim-lessing-laokoon/chapter/14",
+"Originaltext mit Bezug auf Homer"
+],
+"herder": [
+"Der Tod. Ein Gespräch an Lessings Grabe (Wikisource)",
+"https://de.wikisource.org/wiki/Der_Tod._Ein_Gespr%C3%A4ch_an_Lessings_Grabe",
+"Gedicht zum Streit um das Todesbild"
+],
+"spiegl": [
+"Spiegl: Kritischer Rückblick nach zwanzig Jahren",
+"https://literaturkritik.at/essay/und-wenn-das-wutenvolle-schaumen-sein-ende-hat",
+"Rezeption, Ironie und Kitschverdacht"
+],
+"vazsonyi": [
+"Vazsonyi: Of Genius and Epiphany (englisch)",
+"https://doi.org/10.4148/2334-4415.1470",
+"Vergleich mit „Das Parfum“ und „Babettes Fest“"
+],
+"florian": [
+"Florian: Die Verfilmung zweier Bestseller (PDF)",
+"https://utheses-gateway.univie.ac.at/api/document/get/file/2684",
+"Diplomarbeit Wien zu „Parfum“ und „Schlafes Bruder“"
+],
+"wackenroder": [
+"Wackenroder: Herzensergießungen (Lernhelfer)",
+"https://www.lernhelfer.de/schuelerlexikon/deutsch-abitur/artikel/wilhelm-heinrich-wackenroder-herzensergiessungen-eines",
+"Berglinger, der Musiker als Ahnherr des Elias"
+]
+},
+"hilfe": "Der Roman handelt auch von Suizid. Wenn Sie das Thema belastet oder Sie sich um jemanden sorgen, sprechen Sie mit einem Menschen, dem Sie vertrauen. Kostenlos erreichbar sind die TelefonSeelsorge (0800 111 0 111 oder 116 123, rund um die Uhr) und die Nummer gegen Kummer für Jugendliche (116 111).",
+"bib": [
+[
+"Ausgaben des Romans",
+[
+[
+"Schneider, Robert: Schlafes Bruder. Roman. Leipzig: Reclam 1992. ISBN 3-379-00743-9.",
+"Erstausgabe."
+],
+[
+"Schneider, Robert: Schlafes Bruder. Roman. Leipzig: Reclam 1994 (= Reclam-Bibliothek 1518). ISBN 3-379-01518-0.",
+"Lange verbreitete Schulausgabe. Die Seitenzählung vieler Lernhilfen (S. 9 bis 204) folgt ihr."
+],
+[
+"Schneider, Robert: Schlafes Bruder. Roman. Stuttgart: Reclam 2017 (= Reclam Taschenbuch). ISBN 978-3-15-020487-0.",
+"Taschenbuchausgabe."
+],
+[
+"Schneider, Robert: Schlafes Bruder. Roman. Ditzingen: Reclam 2020 (= Reclam Taschenbuch 20567). 212 S. ISBN 978-3-15-020567-9.",
+"Taschenbuchausgabe."
+],
+[
+"Schneider, Robert: Schlafes Bruder. Roman. Nachwort von Rainer Moritz. Ditzingen: Reclam 2026 (= Reclam Taschenbuch). 190 S. ISBN 978-3-15-020804-5.",
+"Neueste Ausgabe; abweichende Seitenzählung, daher zitiert das Spiel nach Kapiteln."
+]
+]
+],
+[
+"Hörbuch, Film, Oper",
+[
+[
+"Schneider, Robert: Schlafes Bruder. Gelesen von Fritz Hammel. 6 CDs, 408 Min. Steinbach Sprechende Bücher. ISBN 978-3-88698-473-2.",
+"Lesung, geeignet für Kapitel 6 und 16."
+],
+[
+"Schlafes Bruder. Regie: Joseph Vilsmaier. Drehbuch: Robert Schneider. Deutschland 1995. 127 Min. FSK 12. DVD: Arthaus 2004. EAN 4006680030760.",
+"DVD mit Dokumentation und Trailer."
+],
+[
+"Schlafes Bruder. Regie: Joseph Vilsmaier. Blu-ray 2018. EAN 4042564182972.",
+"Mit Making-of."
+],
+[
+"Willi, Herbert: Schlafes Bruder. Oper. Libretto: Robert Schneider. Uraufführung: Opernhaus Zürich, April 1996.",
+"Auftragswerk des Opernhauses Zürich."
+]
+]
+],
+[
+"Vergleichstexte und Quellen",
+[
+[
+"Süskind, Patrick: Das Parfum. Die Geschichte eines Mörders. Zürich: Diogenes 1994 (= detebe 22800). 336 S. ISBN 978-3-257-22800-7.",
+"Der meistgenannte Vergleichsroman (Erstausgabe 1985)."
+],
+[
+"Ransmayr, Christoph: Die letzte Welt. Roman. Mit einem Ovidischen Repertoire. Frankfurt am Main: Fischer Taschenbuch 1991. 288 S. ISBN 978-3-596-29538-8.",
+"Österreichischer Roman der Postmoderne (Erstausgabe 1988)."
+],
+[
+"Eco, Umberto: Nachschrift zum „Namen der Rose“. Deutsch von Burkhart Kroeber. München: dtv 1986 (= dtv 10552). ISBN 3-423-10552-6.",
+"Grundtext zur Ironie der Postmoderne, gut lesbar."
+],
+[
+"Wackenroder, Wilhelm Heinrich / Tieck, Ludwig: Herzensergießungen eines kunstliebenden Klosterbruders. Stuttgart: Reclam 1975 (= Universal-Bibliothek 7860). 137 S. ISBN 3-15-007860-1.",
+"Enthält die Geschichte des Musikers Joseph Berglinger."
+],
+[
+"Felder, Franz Michael: Aus meinem Leben. Nach der Handschrift herausgegeben von Jürgen Thaler. Vorwort von Arno Geiger. Salzburg: Jung und Jung 2019. 392 S. ISBN 978-3-99027-014-1.",
+"Autobiographie eines Vorarlberger Bauern und Schriftstellers (1839 bis 1869)."
+],
+[
+"Dürr, Alfred: Johann Sebastian Bach. Die Kantaten. 13. Aufl. Kassel: Bärenreiter 2022. 1037 S. ISBN 978-3-7618-1476-5.",
+"Standardwerk mit allen Kantatentexten, auch BWV 56."
+],
+[
+"Tschaikner, Manfred: „Damit das Böse ausgerottet werde“. Hexenverfolgungen in Vorarlberg im 16. und 17. Jahrhundert. Bregenz: Vorarlberger Autoren Gesellschaft 1992 (= Studien zur Geschichte und Gesellschaft Vorarlbergs 11). ISBN 3-900754-12-8.",
+"Historischer Hintergrund zu Benzer und Zilli."
+]
+]
+],
+[
+"Einführungen und Unterrichtshilfen",
+[
+[
+"Berger, Norbert: Robert Schneider. Schlafes Bruder. Zeitgenössische Romane. Ideen und Materialien. Donauwörth: Auer 2006. ISBN 3-403-04438-6.",
+"Unterrichtsmaterial."
+],
+[
+"Diekhans, Johannes (Hrsg.): Unterrichtsmodell Schlafes Bruder. Paderborn: Schöningh 2001. ISBN 3-14-022351-X.",
+"Bausteine für den Unterricht."
+],
+[
+"Lammers, Michael: Interpretationshilfe Deutsch. Robert Schneider: Schlafes Bruder. Freising: Stark 1996. ISBN 3-89449-437-9.",
+"Lernhilfe."
+],
+[
+"Leis, Mario: Lektüreschlüssel. Robert Schneider: Schlafes Bruder. Stuttgart: Reclam 2006. ISBN 3-15-015372-7.",
+"Knapper Einstieg für Lernende."
+],
+[
+"Möckel, Magret: Textanalyse und Interpretation zu Robert Schneider, Schlafes Bruder. 5. Aufl. Hollfeld: Bange 2011 (= Königs Erläuterungen 390). 132 S. ISBN 978-3-8044-1772-4.",
+"Mit Figurenübersicht und Aufgaben."
+],
+[
+"Moritz, Rainer: Erläuterungen und Dokumente. Robert Schneider: Schlafes Bruder. Stuttgart: Reclam 1999. 104 S. ISBN 978-3-15-016015-2.",
+"Wort- und Sacherklärungen, Rezeptionszeugnisse."
+],
+[
+"Steets, Angelika: Robert Schneider, Schlafes Bruder. Interpretation. München: Oldenbourg 1999 (= Oldenbourg Interpretationen). ISBN 978-3-486-88695-5.",
+"Ausführliche Einzelinterpretation."
+]
+]
+],
+[
+"Forschung zum Roman",
+[
+[
+"Barkhoff, Jürgen: Romantic Overtones in Contemporary German Literature. Robert Schneider’s Schlafes Bruder – A Neo-Romantic Musikernovelle? In: Donovan, Siobhán / Elliott, Robin (Hrsg.): Music and Literature in German Romanticism. Rochester, NY: Camden House 2004, S. 183 ff. ISBN 1-57113-258-9.",
+"Romantische Vorbilder des Musikerromans."
+],
+[
+"Kosmitsch-Lederer, Marion: Robert Schneiders „Schlafes Bruder“. Eine Analyse des Romans. In: Österreich in Geschichte und Literatur, 1999, H. 5b/6, S. 340–355.",
+"Gesamtanalyse. Die Bandzählung wird in Nachweisen unterschiedlich angegeben."
+],
+[
+"Landa, Jutta: Robert Schneiders „Schlafes Bruder“: Dorfchronik aus Kalkül? In: Modern Austrian Literature 29 (1996), H. 3/4, S. 157–168.",
+"Zum Verhältnis von Heimatliteratur und Berechnung."
+],
+[
+"Moritz, Rainer (Hrsg.): Über „Schlafes Bruder“. Materialien zu Robert Schneiders Roman. Leipzig: Reclam 1996. ISBN 3-379-01559-8.",
+"Sammelband mit Beiträgen u. a. von Hackl, Körtner und Schlösser."
+],
+[
+"Polt-Heinzl, Evelyne: Robert Schneider: Schlafes Bruder. In: Romane des 20. Jahrhunderts. Bd. 3. Stuttgart: Reclam 2003 (= Interpretationen). ISBN 3-15-017522-4. Auch einzeln als E-Book 2009, 17 S. ISBN 978-3-15-950054-6.",
+"Kompakte fachwissenschaftliche Deutung."
+],
+[
+"Schaub, Mirjam: Phantombilder der Kritik. In: Döring, Christian (Hrsg.): Deutschsprachige Gegenwartsliteratur wider ihre Verächter. Frankfurt am Main: Suhrkamp 1995 (= edition suhrkamp 1938). ISBN 3-518-11938-9.",
+"Zur Aufnahme durch die Kritik."
+],
+[
+"Schmeink, Lars: Hypnos und Thanatos: Das Bild des Todes in Robert Schneiders „Schlafes Bruder“. In: Modern Austrian Literature 37 (2004), H. 3/4, S. 47–64.",
+"Antike, christliche und romantische Todesbilder; online zugänglich."
+],
+[
+"Schulze, Julia Heide: Musikphilosophische Konzepte in Robert Schneiders „Schlafes Bruder“. Postmoderne Strukturen bei der Darstellung von Musik. Masterarbeit. University of Waterloo. URL: https://uwspace.uwaterloo.ca/handle/10012/3883",
+"Zur Musik als widersprüchlichem Prinzip."
+],
+[
+"Spiegl, Andrea: „Und wenn das wütenvolle Schäumen sein Ende hat …“. Nach zwanzig Jahren: Ein kritischer Rückblick auf Robert Schneiders Debütroman „Schlafes Bruder“. In: literaturkritik.at, 25.06.2012.",
+"Bilanz der Rezeption; online zugänglich."
+],
+[
+"Spitz, Markus Oliver: Robert Schneider’s Novel Schlafes Bruder in the Light of its Screen Version by Joseph Vilsmaier. In: Schönfeld, Christiane (Hrsg.): Processes of Transposition. German Literature and Film. Amsterdam: Rodopi 2007 (= Amsterdamer Beiträge zur neueren Germanistik 63). ISBN 978-90-420-2284-3.",
+"Roman und Film im Vergleich."
+],
+[
+"Vazsonyi, Nicholas: Of Genius and Epiphany: Schlafes Bruder, Das Parfum, and Babette’s Feast. In: Studies in 20th Century Literature 23 (1999), H. 2, S. 331–351. DOI: 10.4148/2334-4415.1470.",
+"Genie und Offenbarung im Vergleich."
+],
+[
+"Zeyringer, Klaus: Österreichische Literatur 1945–1998. Überblicke, Einschnitte, Wegmarken. Innsbruck: Haymon 1999. 640 S. ISBN 978-3-85218-295-7.",
+"Darin ein kritisches Kapitel zum Bestseller „Schlafes Bruder“."
+]
+]
+],
+[
+"Zeitgenössische Kritiken",
+[
+[
+"Doerry, Martin: Ein Splittern von Knochen. In: Der Spiegel 48/1992.",
+"Rezension."
+],
+[
+"Hackl, Erich: Laudatio auf Robert Schneider. In: Die Zeit, 01.10.1992.",
+"Lob des Debüts."
+],
+[
+"Matt, Beatrice von: Föhnstürme und Klangwetter. In: Neue Zürcher Zeitung, 20.10.1992.",
+"Rezension."
+],
+[
+"Radisch, Iris: Schlafes Brüder. Pamphlet wider die Natürlichkeit. In: Die Zeit 46/1992.",
+"Scharfe Gegenstimme."
+]
+]
+],
+[
+"Theorie: Erzählen, Postmoderne, Genie",
+[
+[
+"Martínez, Matías / Scheffel, Michael: Einführung in die Erzähltheorie. 11. Aufl. München: C. H. Beck 2019. 234 S. ISBN 978-3-406-74291-0.",
+"Begriffe für Level 8, mit Glossar."
+],
+[
+"Schmidt, Jochen: Die Geschichte des Genie-Gedankens in der deutschen Literatur, Philosophie und Politik 1750–1945. 2 Bde. Darmstadt: Wissenschaftliche Buchgesellschaft 1985. ISBN 3-534-05456-3 (Bd. 1), 3-534-05457-1 (Bd. 2).",
+"Standardwerk zum Geniebegriff."
+],
+[
+"Welsch, Wolfgang: Unsere postmoderne Moderne. 6. Aufl. Berlin: Akademie Verlag 2002. 346 S. ISBN 3-05-003727-X.",
+"Philosophische Einführung in die Postmoderne."
+],
+[
+"Wittstock, Uwe (Hrsg.): Roman oder Leben. Postmoderne in der deutschen Literatur. Leipzig: Reclam 1994 (= Reclam-Bibliothek 1516). 345 S. ISBN 3-379-01516-4.",
+"Textsammlung zur deutschen Debatte."
+]
+]
+]
+]
+}
+</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("daten").textContent);
+const $=(s,e=document)=>e.querySelector(s), app=$("#app");
+const HAUS={A:"Haus Alder",L:"Haus Lamparter",H:"Beide Häuser"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const misch=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- Spielstand ---------- */
+const LEER={wind:{A:2,L:2},ger:0,feuer:0,best:{},frei:false,fin:null,n:{A:"",L:""}};
+let S=structuredClone(LEER);
+try{const x=JSON.parse(localStorage.getItem("eschberg")||"null");if(x&&x.wind)S=Object.assign(S,x)}catch(e){}
+const sichern=()=>{try{localStorage.setItem("eschberg",JSON.stringify(S))}catch(e){}stand()};
+function neu(){if(confirm("Den gesamten Spielstand löschen?")){S=structuredClone(LEER);sichern();location.hash="#start";zeig()}}
+const offen=n=>S.frei||n===1||(S.best[n-1]||0)>=75;
+const geschafft=n=>(S.best[n]||0)>=75;
+const wappen=h=>`<span class="sch ${h}" aria-hidden="true">${h==="H"?"=":h}</span>`;
+function stand(){
+ $("#stand").innerHTML=`<span title="Wind Haus Alder">${wappen("A")} ${S.wind.A} Wind</span>
+ <span title="Wind Haus Lamparter">${wappen("L")} ${S.wind.L} Wind</span>
+ <span>Gerücht <span class="ger" role="img" aria-label="${S.ger} von 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<S.ger?"an":""}"></i>`).join("")}</span></span>`;
+}
+/* ---------- Klang ---------- */
+let AC=null, REGS=null;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+const STOPS=[[1,.5],[1,.25,3,.12],[1,.2,2,.22,3,.2,4,.14,5,.1],[2,.35],[1,.18,2,.12,6,.05],[4,.12,6,.09,8,.07],[.5,.5],[]];
+function ton(midi,t,d,g=.16,harm=[1,.5,2,.22,3,.1,4,.06]){
+ const c=ac(),f=440*Math.pow(2,(midi-69)/12),out=c.createGain();
+ out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(g,t+.03);out.gain.setValueAtTime(g,t+Math.max(.04,d-.06));out.gain.linearRampToValueAtTime(0,t+d);
+ out.connect(c.destination);
+ for(let i=0;i<harm.length;i+=2){const o=c.createOscillator(),v=c.createGain();o.frequency.value=f*harm[i];v.gain.value=harm[i+1];o.connect(v).connect(out);o.start(t);o.stop(t+d+.02)}
+}
+const THEMA=[67,63,60,62,63,65,62,60],DAUER=[1,.5,.5,.5,.5,1,1,1.5],SCHLAG=.42;
+function spiel(m,d,t,g){let x=t;m.forEach((n,i)=>{ton(n,x,d[i]*SCHLAG*.95,g);x+=d[i]*SCHLAG});return x}
+function klangSpiel(n){
+ const t=ac().currentTime+.1;
+ if(n===1){const L=DAUER.reduce((a,b)=>a+b)*SCHLAG;const gg=[60,62,63,62,60,58,59,60],gd=[1,.5,.5,.5,.5,1,1,1.5];
+  spiel(THEMA,DAUER,t,.17);spiel(gg.map(x=>x+3),gd,t+L,.06);spiel(THEMA.map(x=>x+7),DAUER,t+L,.17);
+  spiel(gg.map(x=>x+12),gd,t+2*L,.05);spiel([63,65,67,65,63,62,62,63],gd,t+2*L,.05);spiel(THEMA.map(x=>x-12),DAUER,t+2*L,.2);return 3*L}
+ if(n===2){const e=spiel(THEMA,DAUER,t);return spiel(THEMA.slice().reverse(),DAUER.slice().reverse(),e+.8)-t}
+ if(n===4){const e=spiel(THEMA,DAUER,t);return spiel(THEMA.map(x=>134-x),DAUER,e+.8)-t}
+}
+const KL={
+ 1:{f:"Wie viele Stimmen setzen nacheinander mit dem Thema ein?",o:["2","3","4","5"],a:1,w:"Drei Stimmen: Mitte, Höhe, Tiefe. So beginnt eine Fuge."},
+ 2:{f:"Das Thema erklingt zweimal. Was ist beim zweiten Mal geschehen?",o:["Es läuft rückwärts (Krebs)","Es ist auf den Kopf gestellt (Umkehrung)","Es ist halb so schnell (Augmentation)","Es bleibt unverändert"],a:0,w:"Krebs: Das Thema läuft rückwärts, wie ein Roman, der mit dem Ende beginnt."},
+ 4:{f:"Das Thema erklingt zweimal. Was ist beim zweiten Mal geschehen?",o:["Es läuft rückwärts (Krebs)","Es ist auf den Kopf gestellt (Umkehrung)","Es ist halb so schnell (Augmentation)","Es bleibt unverändert"],a:1,w:"Umkehrung: Was stieg, fällt nun, und umgekehrt. So spiegeln sich auch Elias und Peter."}
+};
+/* ---------- Start ---------- */
+function vStart(){
+ const hoehe=[78,58,92,66,84,72,100,62];
+ app.innerHTML=`<div class="dunkel"><div class="w held">
+ <h1>Das Eschberger Register</h1>
+ <p class="unter">Ein Spiel zu Robert Schneiders Roman „Schlafes Bruder“</p>
+ <p>Nach dem Dritten Feuer ist von Eschberg nichts geblieben als ein angesengtes Kirchenbuch und eine stumme Orgel. Zwei Häuser, Alder und Lamparter, sollen beides wiederherstellen: das <b>Register</b> der Menschen und die <b>Register</b> der Orgel. Einst sind sie daran gescheitert, dass niemand mit dem anderen sprach. Machen Sie es besser.</p>
+ <div class="reihe"><a class="knopf" href="#level-${naechstes()}">${Object.keys(S.best).length?"Weiterspielen":"Spiel beginnen"}</a><a class="knopf zwei" href="#regeln">Regeln lesen</a>
+ <label style="display:flex;gap:8px;align-items:center;font-size:.92rem"><input type="checkbox" id="frei" ${S.frei?"checked":""}> Alle Level öffnen (Unterricht, Brettspiel)</label></div>
+ <div class="prospekt">${D.levels.map((l,i)=>`<button class="pf ${geschafft(l.id)?"auf":""}" style="--h:${hoehe[i]}%" ${offen(l.id)?"":"disabled"} data-l="${l.id}" aria-label="Level ${l.id}: ${esc(l.titel)}${offen(l.id)?"":", noch verschlossen"}">
+ <span class="rohr"><span class="nr">${l.id}</span><span class="mob">${esc(l.titel)}</span></span><span class="lab"></span><span class="fuss"></span></button>`).join("")}</div>
+ <div class="tafel">${D.levels.map(l=>`<div><b lang="de">${esc(l.titel)}</b>${esc(l.reg)}${S.best[l.id]!=null?`<br>${S.best[l.id]} %`:""}</div>`).join("")}</div>
+ </div></div>
+ <section class="w zweis"><div><h2>Zwei Häuser, ein Dorf</h2><p>Spielen Sie zu zweit, in zwei Teams oder allein für beide Seiten. Die Häuser wechseln sich ab. Die letzte Aufgabe jedes Levels ist ein <b>Handschlag</b>: Sie zählt nur, wenn beide Häuser sich vorher einigen.</p>
+ <p><a class="knopf zwei" href="#stammtafel">Stammtafel ansehen</a></p></div>
+ <div><h2>Vor dem Spiel</h2><p>Lesen Sie den Roman ganz, bevor Sie beginnen: Schon Level 1 verrät Zusammenhänge. Halten Sie Ihre Ausgabe bereit.</p>
+ <p>${esc(D.hilfe)}</p><p class="glueck">Viel Erfolg! <span aria-hidden="true">🍀</span></p></div></section>`;
+ app.querySelectorAll(".pf").forEach(b=>b.onclick=()=>location.hash="#level-"+b.dataset.l);
+ $("#frei").onchange=e=>{S.frei=e.target.checked;sichern();vStart()};
+}
+const naechstes=()=>{for(let i=1;i<=8;i++)if(!geschafft(i))return i;return 8};
+/* ---------- Level ---------- */
+let R=null;
+function vLevel(n,direkt){
+ const l=D.levels[n-1];if(!l)return vStart();
+ if(!offen(n)&&!direkt)return vStart();
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><div class="reg">Level ${n} · ${esc(l.reg)}</div><h2>${esc(l.titel)}</h2>
+ <p>${esc(l.bild)}</p></div></div>
+ <section class="w"><p style="font-size:1.1rem">${esc(l.intro)}</p><p style="color:var(--leise)">Textgrundlage: ${esc(l.kap)}. Sieben Aufgaben. Ab 75 % öffnet sich das Register.</p>
+ ${l.hilfe?`<div class="hinweis">${esc(D.hilfe)}</div>`:""}
+ <div class="reihe"><button class="knopf" id="los">Level spielen</button><a class="knopf zwei" href="#start">Zurück zum Prospekt</a></div></section>`;
+ $("#los").onclick=()=>{R={n,i:0,p:[]};aufgabe()};
+}
+function aufgabe(){
+ const l=D.levels[R.n-1],t=l.tasks[R.i],h=t.h||(((R.i+R.n)%2)?"A":"L");R.h=h;R.fertig=false;
+ app.innerHTML=`<div class="dunkel"><div class="w" style="padding-top:18px;padding-bottom:20px"><span class="kopf reg" style="padding:0">Level ${R.n} · ${esc(l.titel)}</span>
+ <div class="fort">${l.tasks.map((_,i)=>`<i class="${i===R.i?"j":R.p[i]==null?"":R.p[i]===1?"r":R.p[i]>=.5?"t":"f"}"></i>`).join("")}</div></div></div>
+ <section class="w" style="padding-top:28px"><div class="dran">${h==="H"?wappen("A")+wappen("L"):wappen(h)} ${h==="H"?"Beide Häuser müssen sich einigen":HAUS[h]+" ist am Zug"}</div>
+ <p class="frage">${esc(t.q)}</p><div id="feld"></div><div id="tipp"></div>
+ <div class="joker" id="joker"></div><div class="reihe"><button class="knopf" id="pruef" disabled>Antwort prüfen</button></div><div id="aus" aria-live="polite"></div></section>`;
+ T[t.t](t);joker(t);$("#pruef").onclick=()=>werten(t);window.scrollTo(0,0);
+}
+const bereit=b=>{$("#pruef").disabled=!b};
+let A=null; /* aktuelle Aufgabe: {wert(),loese(),hilf()} */
+const T={
+ mc(t,einzel=true){
+  const ord=misch(t.o.map((_,i)=>i)),wahl=new Set(),r=einzel?[t.a]:t.a;
+  $("#feld").innerHTML=`<div class="opts">${ord.map((i,k)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="z">${"abcdef"[k]}</span><span>${esc(t.o[i])}</span></button>`).join("")}</div>`;
+  const bs=[...app.querySelectorAll(".opt")];
+  bs.forEach(b=>b.onclick=()=>{if(R&&R.fertig)return;const i=+b.dataset.i;if(einzel)wahl.clear();wahl.has(i)?wahl.delete(i):wahl.add(i);
+   bs.forEach(x=>x.setAttribute("aria-pressed",wahl.has(+x.dataset.i)));bereit(wahl.size)});
+  A={wert(){if(einzel)return wahl.has(t.a)?1:0;let g=0;t.o.forEach((_,i)=>{if(wahl.has(i)===r.includes(i))g++});return Math.max(0,(g-t.o.length/2)/(t.o.length/2))},
+   loese(){bs.forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(r.includes(i))b.classList.add("ok");else if(wahl.has(i))b.classList.add("no")})},
+   hilf(){let k=einzel?2:1;misch(bs).forEach(b=>{const i=+b.dataset.i;if(k&&!r.includes(i)){b.classList.add("weg");b.disabled=true;if(wahl.delete(i))b.setAttribute("aria-pressed","false");k--}});bereit(wahl.size)}};
+ },
+ ms(t){T.mc(t,false)},
+ klang(t){const k=KL[t.n];T.mc({o:k.o,a:k.a});$("#feld").insertAdjacentHTML("afterbegin",`<div class="reihe"><button class="knopf zwei" id="hoer">Hörprobe abspielen</button><span>Ton einschalten. Sie dürfen mehrmals hören.</span></div>`);$("#hoer").onclick=()=>klangSpiel(t.n)},
+ ki(t){
+  const w=new Set();
+  $("#feld").innerHTML=`<div class="opts">${t.s.map((s,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="z">?</span><span>${esc(s[0])}</span></button>`).join("")}</div>`;
+  const bs=[...app.querySelectorAll(".opt")];
+  bs.forEach((b,i)=>b.onclick=()=>{if(R.fertig)return;w.has(i)?w.delete(i):w.add(i);b.setAttribute("aria-pressed",w.has(i));$(".z",b).textContent=w.has(i)?"✗":"?";bereit(w.size)});
+  A={wert(){let g=0;t.s.forEach((s,i)=>{if(w.has(i)===!!s[1])g++});return Math.max(0,(g-t.s.length/2)/(t.s.length/2))},
+   loese(){bs.forEach((b,i)=>{b.disabled=true;const f=!!t.s[i][1];$(".z",b).textContent=f?"✗":"✓";b.classList.add(w.has(i)===f?"ok":"no");if(f)b.lastElementChild.insertAdjacentHTML("beforeend",`<br><b>${esc(t.s[i][2])}</b>`)})},
+   hilf(){const i=t.s.findIndex((s,i)=>s[1]&&!w.has(i));if(i>=0)bs[i].click()}};
+ },
+ order(t){
+  const ord=misch(t.i.map((_,i)=>i));let f=[];
+  $("#feld").innerHTML=`<p style="color:var(--leise)">Tippen Sie die Karten in der richtigen Reihenfolge an. Erneutes Antippen löst eine Karte wieder.</p><div class="opts">${ord.map(i=>`<button class="opt" data-i="${i}"><span class="z"></span><span>${esc(t.i[i])}</span></button>`).join("")}</div>`;
+  const bs=[...app.querySelectorAll(".opt")],mal=()=>{bs.forEach(b=>{const p=f.indexOf(+b.dataset.i);$(".z",b).textContent=p<0?"":p+1;b.setAttribute("aria-pressed",p>=0)});bereit(f.length===t.i.length)};
+  bs.forEach(b=>b.onclick=()=>{if(R.fertig)return;const i=+b.dataset.i,p=f.indexOf(i);p<0?f.push(i):f.splice(p,1);mal()});
+  A={wert(){let g=0,n=0;for(let a=0;a<f.length;a++)for(let b=a+1;b<f.length;b++){n++;if(f[a]<f[b])g++}return g===n?1:Math.max(0,Math.min(.9,(g/n-.5)*2))},
+   loese(){const box=$(".opts");bs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(b=>{box.append(b);b.disabled=true;const i=+b.dataset.i;b.classList.add(f[i]===i?"ok":"no");$(".z",b).textContent=i+1})},
+   hilf(){let k=0;while(f[k]===k)k++;f=[...Array(Math.min(k+1,t.i.length)).keys()];mal()}};
+ },
+ sort(t){
+  const ord=misch(t.i.map((_,i)=>i)),w={};
+  $("#feld").innerHTML=ord.map(i=>`<div class="zeile" data-i="${i}"><b>${esc(t.i[i][0])}</b><div class="segs">${t.c.map((c,k)=>`<button data-k="${k}" aria-pressed="false">${esc(c)}</button>`).join("")}</div></div>`).join("");
+  const zs=[...app.querySelectorAll(".zeile")],setz=(z,k)=>{w[z.dataset.i]=k;z.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===k));bereit(Object.keys(w).length===t.i.length)};
+  zs.forEach(z=>z.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!R.fertig)setz(z,+b.dataset.k)}));
+  A={wert(){return anteil(t.i.filter((x,i)=>w[i]===x[1]).length,t.i.length)},
+   loese(){zs.forEach(z=>{const i=+z.dataset.i,r=w[i]===t.i[i][1];z.classList.add(r?"ok":"no");if(!r)z.insertAdjacentHTML("beforeend",`<div class="lo">Richtig: ${esc(t.c[t.i[i][1]])}</div>`)})},
+   hilf(){const z=zs.find(z=>w[z.dataset.i]!==t.i[z.dataset.i][1]);if(z)setz(z,t.i[z.dataset.i][1])}};
+ },
+ match(t){
+  const re=misch(t.p.map((_,i)=>i));
+  $("#feld").innerHTML=t.p.map((p,i)=>`<div class="zeile" data-i="${i}"><b id="m${i}">${esc(p[0])}</b><select aria-labelledby="m${i}"><option value="">Bitte wählen</option>${re.map(k=>`<option value="${k}">${esc(t.p[k][1])}</option>`).join("")}</select></div>`).join("");
+  const zs=[...app.querySelectorAll(".zeile")],ss=zs.map(z=>$("select",z)),ch=()=>bereit(ss.every(s=>s.value!==""));ss.forEach(s=>s.onchange=ch);
+  A={wert(){return anteil(ss.filter((s,i)=>+s.value===i&&s.value!=="").length,ss.length)},
+   loese(){zs.forEach((z,i)=>{const r=+ss[i].value===i;ss[i].disabled=true;z.classList.add(r?"ok":"no");if(!r)z.insertAdjacentHTML("beforeend",`<div class="lo">Richtig: ${esc(t.p[i][1])}</div>`)})},
+   hilf(){const i=ss.findIndex((s,i)=>s.value===""||+s.value!==i);if(i>=0){ss[i].value=i;ch()}}};
+ }
+};
+const anteil=(g,n)=>g/n;
+function joker(t){
+ const j=$("#joker");
+ j.innerHTML=`<button class="A" data-j="A">Hofmacht: eine Teillösung (2 Wind von Alder)</button><button class="L" data-j="L">Seherblick: einen Hinweis (1 Wind von Lamparter)</button>`;
+ const akt=()=>j.querySelectorAll("button").forEach(b=>{b.disabled=b.dataset.weg||S.wind[b.dataset.j]<(b.dataset.j==="A"?2:1)});akt();
+ j.querySelectorAll("button").forEach(b=>b.onclick=()=>{const h=b.dataset.j;S.wind[h]-=h==="A"?2:1;b.dataset.weg=1;
+  let zus="";if(R.h!=="H"&&R.h!==h&&S.ger>0){S.ger--;zus=" Die Häuser helfen einander: Gerücht −1."}
+  if(h==="A"){A.hilf();$("#tipp").insertAdjacentHTML("beforeend",`<div class="hinweis">Eine Teillösung ist eingetragen.${zus}</div>`)}
+  else $("#tipp").insertAdjacentHTML("beforeend",`<div class="hinweis"><b>Hinweis:</b> ${esc(t.tip)}${zus}</div>`);sichern();akt()});
+}
+function werten(t){
+ if(R.fertig)return;R.fertig=true;const w=A.wert();A.loese();R.p[R.i]=w;let m="";
+ if(w>=.999){if(R.h==="H"){S.wind.A=Math.min(8,S.wind.A+2);S.wind.L=Math.min(8,S.wind.L+2);S.ger=Math.max(0,S.ger-2);m="Handschlag. Beide Häuser erhalten 2 Wind, Gerücht −2."}else{S.wind[R.h]=Math.min(8,S.wind[R.h]+1);m=`${HAUS[R.h]} erhält 1 Wind.`}}
+ else if(w<.5){S.ger++;m="Halbwissen macht die Runde: Gerücht +1."}
+ else m="Teilweise richtig.";
+ if(S.ger>=6){S.ger=2;S.feuer++;S.wind.A=Math.floor(S.wind.A/2);S.wind.L=Math.floor(S.wind.L/2);m+=" Das Gerücht wird zum Feuer. Beide Häuser verlieren die Hälfte ihres Windes."}
+ sichern();$("#joker").remove();$("#pruef").remove();
+ const letzt=R.i===D.levels[R.n-1].tasks.length-1;
+ $("#aus").innerHTML=`<div class="hinweis ${w>=.999?"gut":w<.5?"schlecht":""}"><p><b>${w>=.999?"Richtig.":w>=.5?"Fast.":"Leider nicht."}</b> ${m}</p><p>${esc(t.w)}</p><p style="color:var(--leise)">Zum Nachlesen: ${esc(t.k)}</p></div>
+ <div class="reihe"><button class="knopf" id="weiter">${letzt?"Level auswerten":"Nächste Aufgabe"}</button></div>`;
+ $("#weiter").onclick=()=>{if(letzt)auswertung();else{R.i++;aufgabe()}};$("#weiter").focus({preventScroll:true});$("#aus").scrollIntoView({block:"nearest"});
+}
+function kopier(b,s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>b.textContent="Kopiert",()=>b.textContent="Bitte markieren und kopieren")}
+function auswertung(){
+ const l=D.levels[R.n-1],p=Math.round(R.p.reduce((a,b)=>a+b,0)/R.p.length*100),ok=p>=75;S.best[R.n]=Math.max(S.best[R.n]||0,p);sichern();
+ if(ok){try{const t=ac().currentTime+.05;[48,60,63,67,72].forEach((m,i)=>ton(m,t+i*.12,2.2-i*.12,.09))}catch(e){}}
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><div class="reg">Level ${R.n} · ${esc(l.titel)}</div><h2>${ok?`${esc(l.reg)} klingt wieder`:"Das Register bleibt noch stumm"}</h2>
+ <p>${p} % richtig. ${ok?"Das Register ist gezogen. Sie können es unter „Orgel“ spielen.":"Sie brauchen 75 %. Lesen Sie die genannten Kapitel nach und versuchen Sie es noch einmal."}</p>
+ <div class="reihe">${ok?(R.n<8?`<a class="knopf" href="#level-${R.n+1}">Weiter zu Level ${R.n+1}</a>`:`<a class="knopf" href="#finale">Zum Finale</a>`):`<button class="knopf" id="noch">Level wiederholen</button>`}<a class="knopf zwei" href="#start">Prospekt</a></div></div></div>
+ <section class="w"><div class="zweis"><div><h3>Textfund</h3><p>${esc(l.textfund)}</p></div><div><h3>Vertiefung</h3>${linkliste(l.links)}</div></div>
+ <h3 style="margin-top:26px">Arbeiten mit KI</h3><p>Kopieren Sie den Auftrag in das KI-Werkzeug, das an Ihrer Schule freigegeben ist. Geben Sie keine persönlichen Daten ein und prüfen Sie jede Aussage am Roman.</p>
+ <div class="prompt">${esc(l.kip)}</div><div class="reihe"><button class="knopf zwei" id="kop">Auftrag kopieren</button></div></section>`;
+ const n=$("#noch");if(n)n.onclick=()=>{R={n:R.n,i:0,p:[]};aufgabe()};$("#kop").onclick=e=>kopier(e.target,l.kip);window.scrollTo(0,0);
+}
+const linkliste=a=>`<ul class="links">${a.map(k=>{const x=D.links[k];return`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a><span>${esc(x[2])}</span></li>`}).join("")}</ul>`;
+/* ---------- Stammtafel ---------- */
+let blut=false;
+const POS={benzer:[330,20],agathe:[95,130],seff:[225,130],nulf:[435,130],virgina:[565,130],oskar:[25,20],
+ fritz:[25,250],elias:[160,250],philipp:[295,250],peter:[430,250],elsbeth:[565,250],lukas:[565,370],cosmas:[430,370],
+ haintz:[760,130],zilli:[890,130],roman:[760,250],burga:[890,250],warmund:[760,370],michel:[890,370]};
+const KURZ={benzer:"Kurat Benzer",agathe:"Agathe (Seffin)",seff:"Seff",nulf:"Nulf",virgina:"Virgina (Nulfin)",oskar:"Oskar",fritz:"Fritz",elias:"Elias",philipp:"Philipp",peter:"Peter",elsbeth:"Elsbeth",lukas:"Lukas",cosmas:"Cosmas",haintz:"Haintz",zilli:"Zilli",roman:"Roman",burga:"Burga",warmund:"Warmund",michel:"Michel"};
+function vStamm(){
+ const B=120,H=46,m=k=>POS[k][0]+B/2;
+ const li=(d,c="#50605a",x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" ${x}/>`;
+ let s="";
+ s+=li(`M215 153H225`)+li(`M555 153H565`)+li("M345 153H435","#a63c22",'stroke-dasharray="3 5"');
+ s+=`<text x="390" y="146" font-size="12" text-anchor="middle" fill="#a63c22">Brüder,</text><text x="390" y="168" font-size="12" text-anchor="middle" fill="#a63c22">verfeindet</text>`;
+ s+=li("M220 153V215H85V250")+li("M220 215H355V250")+(blut?"":li("M220 215V250"));
+ s+=li("M560 153V215H625V250")+(blut?"":li("M560 215H490V250"));
+ if(blut){s+=li("M370 66V100H220V250","#a08000")+li("M410 66V100H505V250","#a08000")+li("M155 176V232H195V250")+li("M600 176V232H470V250");
+  s+=`<text x="364" y="92" font-size="12" text-anchor="end" fill="#6b5500">leiblicher Vater</text><text x="414" y="92" font-size="12" fill="#6b5500">leiblicher Vater</text>`;
+  s+=li("M280 285H430","#a08000",'stroke-dasharray="7 4"')+`<text x="388" y="318" font-size="12" text-anchor="middle" fill="#6b5500">Halbbrüder</text>`}
+ s+=li("M625 296V370")+li("M565 393H550");
+ s+=`<text x="818" y="440" font-size="12" text-anchor="middle" fill="#235f78"></text>`+li("M880 393H890","#235f78");
+ const F=Object.fromEntries(D.fig.concat(D.figx).map(f=>[f[0],f]));
+ for(const k in POS){const [x,y]=POS[k],f=F[k],c=f[2]==="A"?"#a63c22":f[2]==="L"?"#235f78":"#50605a",bg=f[2]==="A"?"#f7e3dc":f[2]==="L"?"#dceaf0":"#e6ece7";
+  s+=`<g class="kn" tabindex="0" role="button" aria-label="${esc(f[1])}" data-k="${k}"><rect x="${x}" y="${y}" width="${B}" height="${H}" rx="${f[2]==="L"?20:3}" fill="${bg}" stroke="${c}" stroke-width="1.5"/><text x="${x+B/2}" y="${y+28}" text-anchor="middle" font-size="14" font-weight="600" fill="#17211d">${KURZ[k]}</text></g>`}
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Stammtafel der beiden Häuser</h2><p>Das Taufbuch zeigt, was im Dorf gilt. Das Erzählerwissen zeigt, was nur die Leser erfahren. Tippen Sie eine Figur an.</p></div></div>
+ <section class="w"><div class="segs" style="margin-bottom:14px"><button id="tb" aria-pressed="${!blut}">Taufbuch</button><button id="ew" aria-pressed="${blut}">Erzählerwissen</button></div>
+ <div class="stamm"><svg viewBox="0 0 1030 440" role="img" aria-label="Stammtafel Alder und Lamparter"><text x="25" y="432" font-size="13" fill="#a63c22" font-weight="700">HAUS ALDER: eine Sippe mit Stammbaum</text><text x="1010" y="112" font-size="13" text-anchor="end" fill="#235f78" font-weight="700">HAUS LAMPARTER: einzelne Menschen</text>${s}</svg></div>
+ <div id="dos" class="hinweis" aria-live="polite"><p>${blut?"<b>Entscheidend:</b> Elias und Peter sind über Benzer Halbbrüder. Elias und Elsbeth sind nur nach dem Taufbuch Cousin und Cousine.":"Nach dem Taufbuch sind Elias und Fritz Brüder, Elias und Elsbeth Cousin und Cousine."}</p></div>
+ <h3>Was die Tafel sichtbar macht</h3><p>Von den Alder erzählt der Roman ganze Familien: Ehen, Söhne, Erbe, Feindschaft. Die Lamparter erscheinen meist als Einzelne mit einem Amt oder einem Spottnamen. Gesichert ist unter ihnen nur, dass Warmund und Michel Brüder sind. Drei von ihnen werden Opfer der Dorfgewalt: Zilli, Roman und Burga. Prüfen Sie diese Beobachtung an Ihrer Ausgabe. Es gibt auch Gegenbeispiele: den Mesmer Haintz und unter den Alder die Außenseiter Elias und Philipp.</p>
+ <p style="color:var(--leise)">Agathe und Virgina sind nach ihren Ehemännern eingetragen. Oskar ist Elias’ Onkel, seine genaue Stellung lässt die Tafel offen.</p></section>`;
+ $("#tb").onclick=()=>{blut=false;vStamm()};$("#ew").onclick=()=>{blut=true;vStamm()};
+ app.querySelectorAll(".kn").forEach(g=>{const z=()=>{const f=F[g.dataset.k];$("#dos").innerHTML=`<p><b>${esc(f[1])}</b>, ${esc(f[3])}</p><p>${esc(f[4])}</p><p style="color:var(--leise)">Kapitel ${esc(f[5])}</p>`};g.onclick=z;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();z()}}});
+}
+/* ---------- Klangkammer ---------- */
+function vKlang(n){
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Klangkammer</h2><p>Vier Hörrätsel. Die Klangkarten des Brettspiels führen hierher. Schalten Sie den Ton ein.</p></div></div>
+ <section class="w"><div class="segs">${[1,2,3,4].map(i=>`<button data-n="${i}" aria-pressed="${i===n}">Klang ${i}</button>`).join("")}</div><div id="kl" style="margin-top:22px"></div></section>`;
+ app.querySelectorAll(".segs button").forEach(b=>b.onclick=()=>location.hash="#klang-"+b.dataset.n);
+ const box=$("#kl");
+ if(n===3){let folge=[],pos=0,st=4;const N=[60,62,63,65,67,68];
+  box.innerHTML=`<p class="frage">Hören Sie die Tonfolge und spielen Sie sie nach.</p><div class="reihe"><button class="knopf" id="vor">Tonfolge abspielen</button><span id="ms">Geschafft ab vier Tönen. Danach wird die Folge länger.</span></div><div class="klav">${N.map((m,i)=>`<button data-i="${i}">${"C D Es F G As".split(" ")[i]}</button>`).join("")}</div>`;
+  const ks=[...box.querySelectorAll(".klav button")],bl=(i,t)=>setTimeout(()=>{ks[i].classList.add("an");setTimeout(()=>ks[i].classList.remove("an"),260)},t);
+  $("#vor").onclick=()=>{if(folge.length!==st)folge=Array.from({length:st},()=>Math.floor(Math.random()*6));pos=0;const t=ac().currentTime+.1;folge.forEach((i,k)=>{ton(N[i],t+k*.5,.45);if(k===0)bl(i,k*500+100)});$("#ms").textContent=`${st} Töne. Der erste leuchtet auf.`};
+  ks.forEach((b,i)=>b.onclick=()=>{ton(N[i],ac().currentTime,.4);bl(i,0);if(!folge.length)return;if(folge[pos]===i){pos++;if(pos===folge.length){$("#ms").textContent=`Richtig: ${st} Töne. Nächste Runde mit ${st+1} Tönen.`;st++;folge=[];pos=0}}else{$("#ms").textContent=`Nicht ganz. ${pos} Töne waren richtig. Hören Sie noch einmal.`;pos=0}});
+  return}
+ const k=KL[n];box.innerHTML=`<p class="frage">${k.f}</p><div class="reihe"><button class="knopf" id="hoer">Hörprobe abspielen</button></div><div class="opts">${k.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="z">${"abcd"[i]}</span><span>${o}</span></button>`).join("")}</div><div id="ka" aria-live="polite"></div>`;
+ $("#hoer").onclick=()=>klangSpiel(n);
+ box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===k.a;b.classList.add(ok?"ok":"no");$("#ka").innerHTML=`<div class="hinweis ${ok?"gut":"schlecht"}">${ok?"Richtig. "+k.w:"Leider nicht. Hören Sie noch einmal."}</div>`});
+}
+/* ---------- Orgel ---------- */
+let gez=null;
+function vOrgel(){
+ const da=D.levels.filter(l=>geschafft(l.id)).map(l=>l.id);gez=new Set(da.length?da:[1]);
+ const N=[48,50,51,53,55,56,59,60,62,63,65,67,68,71,72],NA="C D Es F G As H c d es f g as h c′".split(" ");
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Die Eschberger Orgel</h2><p>Jedes bestandene Level gibt ein Register frei. Ziehen Sie die Register und extemporieren Sie in c-Moll, der Tonart, in der Bachs Choral in BWV 56 steht.</p></div></div>
+ <section class="w"><h3>Register</h3><div class="segs" style="margin:12px 0 24px">${D.levels.map(l=>`<button data-r="${l.id}" ${geschafft(l.id)||l.id===1?"":"disabled style='opacity:.4'"} aria-pressed="${gez.has(l.id)}">${esc(l.reg)}</button>`).join("")}</div>
+ <div class="klav">${N.map((m,i)=>`<button data-m="${m}">${NA[i]}</button>`).join("")}</div>
+ <h3 style="margin-top:28px">Auftrag: Eine Figur extemporieren</h3><p>Wählen Sie eine Figur aus der Stammtafel. Improvisieren Sie 20 Sekunden Musik zu ihr, ohne ein Wort zu sagen. Die anderen raten, wer gemeint ist, und begründen es am Text.</p></section>`;
+ app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;gez.has(r)?gez.delete(r):gez.add(r);b.setAttribute("aria-pressed",gez.has(r))});
+ app.querySelectorAll("[data-m]").forEach(b=>{const lauf=()=>{let h=[];gez.forEach(r=>h=h.concat(STOPS[r-1]));if(!h.length)return;ton(+b.dataset.m+12,ac().currentTime,gez.has(8)?.9:.7,.16/Math.sqrt(Math.max(1,gez.size/2)),h);b.classList.add("an");setTimeout(()=>b.classList.remove("an"),220)};
+  b.onpointerdown=lauf;b.onkeydown=e=>{if(!e.repeat&&(e.key==="Enter"||e.key===" "))lauf()}});
+}
+/* ---------- Finale ---------- */
+function vFinale(){
+ const zu=!S.frei&&!D.levels.every(l=>geschafft(l.id));
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><div class="reg">Finale · Tutti</div><h2>Die Deutungskonferenz</h2><p>Alle Register zugleich. Vertreten Sie eine Deutung, belegen Sie sie und halten Sie dem Einwand des anderen Hauses stand.</p></div></div><section class="w" id="f"></section>`;
+ const f=$("#f");if(zu){f.innerHTML=`<p>Das Finale öffnet sich, wenn alle acht Register klingen. Im Unterrichtsmodus (Prospekt) ist es sofort zugänglich.</p><a class="knopf" href="#level-${naechstes()}">Zu Level ${naechstes()}</a>`;return}
+ let th=null,w=new Set();const ord=misch(D.belege.map((_,i)=>i));
+ f.innerHTML=`<h3>1. These wählen</h3><div class="opts" id="th">${D.thesen.map((t,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="z">${i+1}</span><span>${esc(t)}</span></button>`).join("")}</div>
+ <h3 style="margin-top:28px">2. Drei Belege auswählen, die genau diese These stützen</h3><div class="opts" id="be">${ord.map(i=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="z"></span><span>${esc(D.belege[i][0])}</span></button>`).join("")}</div>
+ <div class="reihe"><button class="knopf" id="bp" disabled>Belege prüfen</button></div><div id="br" aria-live="polite"></div>`;
+ const ob=()=>$("#bp").disabled=!(th!=null&&w.size===3);
+ $("#th").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;th=+b.dataset.i;$("#th").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b));ob()};
+ $("#be").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const i=+b.dataset.i;w.has(i)?w.delete(i):w.size<3&&w.add(i);b.setAttribute("aria-pressed",w.has(i));$(".z",b).textContent=w.has(i)?"✓":"";ob()};
+ $("#bp").onclick=()=>{const g=[...w].filter(i=>D.belege[i][1]===th).length;
+  if(g<3){$("#br").innerHTML=`<div class="hinweis schlecht">${g} von 3 Belegen stützen diese These am stärksten. Die übrigen gehören eher zu einer anderen Deutung. Begründen Sie Ihre Wahl oder tauschen Sie aus.</div>`;return}
+  const p=`Hier ist meine Deutung zu Robert Schneiders „Schlafes Bruder“. Antworte als Mitglied einer Deutungskonferenz: 1. Nenne den stärksten Einwand gegen meine These. 2. Nenne eine Stelle in meiner Argumentation, an der ein Textbeleg fehlt. 3. Erfinde keine Zitate und schreibe meinen Text nicht um. Mein Text: `;
+  $("#br").innerHTML=`<div class="hinweis gut">Alle drei Belege passen. Jetzt fehlt Ihre Stimme.</div><h3>3. Schreiben und verteidigen</h3><p>Führen Sie Ihre These in acht bis zwölf Sätzen aus. Ergänzen Sie zu jedem Beleg eine Textstelle aus Ihrer Ausgabe. Gehen Sie auf einen Einwand ein.</p><textarea id="tx" aria-label="Ihre Deutung"></textarea>
+  <p><b>Selbstprüfung</b></p>${["Meine These steht im ersten Satz und ist strittig.","Jeder Beleg hat eine Textstelle mit Seitenangabe.","Ich unterscheide Erzähler, Figur und Autor.","Ich nenne einen Einwand und antworte darauf."].map(x=>`<label style="display:block;margin:6px 0"><input type="checkbox" class="sp"> ${x}</label>`).join("")}
+  <div class="reihe"><button class="knopf" id="ur">Abschließen und Urkunde ansehen</button><button class="knopf zwei" id="kp">Text mit KI-Auftrag kopieren</button></div>`;
+  $("#kp").onclick=e=>kopier(e.target,p+$("#tx").value);
+  $("#ur").onclick=()=>{if($("#tx").value.trim().length<200){alert("Ihr Text ist noch sehr kurz. Schreiben Sie mindestens einige Sätze.");return}if([...app.querySelectorAll(".sp")].some(c=>!c.checked)){alert("Bitte gehen Sie zuerst alle vier Prüfpunkte durch.");return}S.fin=th;sichern();urkunde()}};
+}
+function urkunde(){
+ const z=Object.values(S.best),m=z.length?Math.round(z.reduce((a,b)=>a+b,0)/z.length):0;
+ app.innerHTML=`<section class="w"><div class="urk"><h2>Das Register ist wiederhergestellt</h2><p>Die Häuser Alder und Lamparter haben gemeinsam gelöst, woran Eschberg gescheitert ist: Sie haben miteinander gesprochen.</p>
+ <p style="font-size:1.2rem;font-family:var(--serif)">Namen: _______________________________</p><p>Gezogene Register: ${D.levels.filter(l=>geschafft(l.id)).length} von 8 · Durchschnitt: ${m} % · Feuer: ${S.feuer}</p><p>Vertretene These: ${esc(D.thesen[S.fin])}</p><p>Datum: ______________</p></div>
+ <div class="reihe keindruck"><button class="knopf" onclick="print()">Drucken</button><a class="knopf zwei" href="#orgel">Alle Register spielen</a></div></section>`;window.scrollTo(0,0);
+}
+/* ---------- Medien, Regeln ---------- */
+function vMedien(){
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Medien und Literatur</h2><p>Texte, Filme und Musik zum Weiterarbeiten. Alle Verweise führen auf fremde Seiten.</p></div></div><section class="w">${linkliste(Object.keys(D.links))}
+ <h2 style="margin-top:40px">Literaturverzeichnis</h2>${D.bib.map(g=>`<h3 style="margin-top:24px">${esc(g[0])}</h3><ul class="bib">${g[1].map(e=>`<li>${esc(e[0])} <em>${esc(e[1])}</em></li>`).join("")}</ul>`).join("")}</section>`;
+}
+function vRegeln(){
+ app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Regeln</h2><p>In fünf Minuten erklärt.</p></div></div><section class="w"><div class="zweis"><div>
+ <h3>Ziel</h3><p>Lassen Sie alle acht Register der Orgel wieder klingen. Ein Register öffnet sich ab 75 % im Level.</p>
+ <h3>Häuser</h3><p>${wappen("A")} Alder und ${wappen("L")} Lamparter wechseln sich ab. Beim Handschlag beraten beide und geben eine gemeinsame Antwort.</p>
+ <h3>Wind</h3><p>Ohne Wind klingt keine Orgel. Jede ganz richtige Antwort bringt 1 Wind, ein Handschlag 2 für jedes Haus. Der Balg fasst höchstens 8 Wind je Haus.</p></div><div>
+ <h3>Fähigkeiten</h3><p><b>Hofmacht</b> (Alder, 2 Wind) trägt eine Teillösung ein. <b>Seherblick</b> (Lamparter, 1 Wind) zeigt einen Hinweis. Beide dürfen auch dem anderen Haus helfen. Wer das tut, senkt das Gerücht um 1.</p>
+ <h3>Gerücht</h3><p>Eine überwiegend falsche Antwort erhöht das Gerücht um 1. Bei 6 bricht Feuer aus: Beide Häuser verlieren die Hälfte ihres Windes, das Gerücht sinkt auf 2.</p>
+ <h3>Mit dem Brettspiel</h3><p>Öffnen Sie im Prospekt alle Level. Die QR-Codes auf Karten und Brett führen direkt an die richtige Stelle.</p></div></div><a class="knopf" href="#start">Zum Prospekt</a></section>`;
+}
+/* ---------- Navigation ---------- */
+function zeig(){
+ const h=location.hash.slice(1)||"start",m=h.match(/^([a-z]+)(?:-(\d+))?$/)||[0,"start"],n=+m[2]||1;
+ document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+m[1]?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ ({start:vStart,level:()=>vLevel(n,true),stammtafel:vStamm,klang:()=>vKlang(Math.min(4,n)),orgel:vOrgel,finale:vFinale,medien:vMedien,regeln:vRegeln}[m[1]]||vStart)();
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",zeig);stand();zeig();
+</script>
+</body>
+</html>
