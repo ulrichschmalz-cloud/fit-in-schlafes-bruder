@@ -108,7 +108,7 @@ svg text{font-family:var(--sans)}
 .stamm{background:#fff;border:1px solid var(--linie);border-radius:4px;overflow-x:auto}
 .stamm svg{min-width:820px;width:100%;display:block}
 .kn{cursor:pointer}.kn:hover rect,.kn:focus rect{stroke-width:3}
-.klav{display:flex;height:180px;position:relative;touch-action:none;user-select:none;max-width:820px}
+.klav{display:flex;height:180px;position:relative;touch-action:manipulation;user-select:none;max-width:820px}
 .klav button{flex:1;border:1px solid #7b8781;background:#fff;border-radius:0 0 6px 6px;padding:0;color:var(--leise);display:flex;align-items:flex-end;justify-content:center;font-size:.8rem;padding-bottom:8px}
 .klav button.an{background:var(--gelb)}
 .bib li{margin:.55em 0;max-width:80ch}.bib em{color:var(--leise);font-style:normal}
@@ -1980,25 +1980,68 @@ function stand(){
  <span>Gerücht <span class="ger" role="img" aria-label="${S.ger} von 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<S.ger?"an":""}"></i>`).join("")}</span></span>`;
 }
 /* ---------- Klang ---------- */
-let AC=null, REGS=null;
-function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
-const STOPS=[[1,.5],[1,.25,3,.12],[1,.2,2,.22,3,.2,4,.14,5,.1],[2,.35],[1,.18,2,.12,6,.05],[4,.12,6,.09,8,.07],[.5,.5],[]];
-function ton(midi,t,d,g=.16,harm=[1,.5,2,.22,3,.1,4,.06]){
- const c=ac(),f=440*Math.pow(2,(midi-69)/12),out=c.createGain();
- out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(g,t+.03);out.gain.setValueAtTime(g,t+Math.max(.04,d-.06));out.gain.linearRampToValueAtTime(0,t+d);
- out.connect(c.destination);
- for(let i=0;i<harm.length;i+=2){const o=c.createOscillator(),v=c.createGain();o.frequency.value=f*harm[i];v.gain.value=harm[i+1];o.connect(v).connect(out);o.start(t);o.stop(t+d+.02)}
-}
+/* Alle Klaenge werden als WAV berechnet und ueber das normale audio-Element
+   abgespielt. Das funktioniert auch auf iPhone und iPad bei Stummschaltung. */
+const STOPS=[[1,.5,2,.15],[1,.4,3,.16],[1,.2,2,.22,3,.2,4,.14,5,.1],[2,.4],[1,.18,2,.12,6,.05],[4,.12,6,.09,8,.07],[.5,.4,1,.25,1.5,.12],[]];
+const RATE=22050,HARM=[1,.5,2,.24,3,.12,4,.07],SPEICHER={};
 const THEMA=[67,63,60,62,63,65,62,60],DAUER=[1,.5,.5,.5,.5,1,1,1.5],SCHLAG=.42;
-function spiel(m,d,t,g){let x=t;m.forEach((n,i)=>{ton(n,x,d[i]*SCHLAG*.95,g);x+=d[i]*SCHLAG});return x}
-function klangSpiel(n){
- const t=ac().currentTime+.1;
- if(n===1){const L=DAUER.reduce((a,b)=>a+b)*SCHLAG;const gg=[60,62,63,62,60,58,59,60],gd=[1,.5,.5,.5,.5,1,1,1.5];
-  spiel(THEMA,DAUER,t,.17);spiel(gg.map(x=>x+3),gd,t+L,.06);spiel(THEMA.map(x=>x+7),DAUER,t+L,.17);
-  spiel(gg.map(x=>x+12),gd,t+2*L,.05);spiel([63,65,67,65,63,62,62,63],gd,t+2*L,.05);spiel(THEMA.map(x=>x-12),DAUER,t+2*L,.2);return 3*L}
- if(n===2){const e=spiel(THEMA,DAUER,t);return spiel(THEMA.slice().reverse(),DAUER.slice().reverse(),e+.8)-t}
- if(n===4){const e=spiel(THEMA,DAUER,t);return spiel(THEMA.map(x=>134-x),DAUER,e+.8)-t}
+function wav(noten,beben){
+ const ende=Math.max(...noten.map(n=>n.t+n.d))+.15,N=Math.ceil(ende*RATE),x=new Float32Array(N);
+ noten.forEach(n=>{
+  const f=440*Math.pow(2,(n.m-69)/12),h=n.h||HARM,s0=Math.floor(n.t*RATE),L=Math.floor(n.d*RATE);
+  const an=.02*RATE,ab=Math.min(.07*RATE,L/3);
+  for(let k=0;k<h.length;k+=2){
+   const w=2*Math.PI*f*h[k]/RATE;if(f*h[k]>RATE/2.2)continue;
+   for(let i=0;i<L&&s0+i<N;i++){
+    let e=i<an?i/an:i>L-ab?(L-i)/ab:1;
+    if(beben)e*=1-.22*(1+Math.sin(2*Math.PI*5.5*i/RATE))/2;
+    x[s0+i]+=Math.sin(w*i)*h[k+1]*n.g*e;
+   }
+  }
+ });
+ let sp=0;for(let i=0;i<N;i++)sp=Math.max(sp,Math.abs(x[i]));
+ const v=new DataView(new ArrayBuffer(44+N*2)),txt=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ txt(0,"RIFF");v.setUint32(4,36+N*2,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,N*2,true);
+ for(let i=0;i<N;i++)v.setInt16(44+i*2,x[i]/(sp||1)*29000,true);
+ return URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}));
 }
+/* schluessel: gleicher Klang wird nur einmal berechnet */
+function klangUrl(schluessel,noten,beben){return SPEICHER[schluessel]=SPEICHER[schluessel]||wav(noten,beben)}
+const POOL=[];let poolNr=0;
+function kurz(url){
+ if(POOL.length<8)POOL.push(new Audio());
+ const a=POOL[poolNr++%POOL.length];a.src=url;const p=a.play();if(p)p.catch(tonFehler);
+}
+function tonFehler(e){
+ if(e&&e.name==="AbortError")return;
+ if(!$("#tonfehler")&&app.querySelector("section"))app.querySelector("section").insertAdjacentHTML("afterbegin",`<div class="hinweis schlecht" id="tonfehler">Ihr Browser hat den Ton blockiert. Tippen Sie noch einmal. Hilft das nicht, öffnen Sie die Seite in Safari, Chrome oder Firefox statt in der QR-Code-App.</div>`);
+}
+/* sichtbarer Player mit Zeitleiste */
+function player(box,url){
+ let a=$("audio",box);if(!a){box.insertAdjacentHTML("beforeend",`<audio controls playsinline preload="auto" style="width:100%;max-width:460px;display:block;margin:10px 0"></audio>`);a=$("audio",box)}
+ if(a.src!==url)a.src=url;a.currentTime=0;const p=a.play();if(p)p.catch(tonFehler);
+}
+const TONHILFE="Ton einschalten und Lautstärke hochstellen. Sie dürfen mehrmals hören.";
+function reihe(m,d,t,g,h,ziel){m.forEach((n,i)=>{ziel.push({m:n,t:t,d:d[i]*SCHLAG*.95,g:g,h:h});t+=d[i]*SCHLAG});return t}
+function stueck(n,h){
+ const z=[];
+ if(n===1){
+  const L=DAUER.reduce((a,b)=>a+b)*SCHLAG,gg=[60,62,63,62,60,58,59,60],r=(m,t,g)=>reihe(m,DAUER,t,g,h,z);
+  r(THEMA,0,.17);r(gg.map(x=>x+3),L,.05);r(THEMA.map(x=>x+7),L,.17);
+  r(gg.map(x=>x+12),2*L,.045);r([63,65,67,65,63,62,62,63],2*L,.045);r(THEMA.map(x=>x-12),2*L,.2);
+ }else{
+  const e=reihe(THEMA,DAUER,0,.17,h,z)+.8;
+  if(n===2)reihe(THEMA.slice().reverse(),DAUER.slice().reverse(),e,.17,h,z);
+  if(n===4)reihe(THEMA.map(x=>134-x),DAUER,e,.17,h,z);
+  if(n===5){ /* Nachspiel: Thema ueber ruhigen Akkorden */
+   z.length=0;[[48,60,63,67],[53,60,65,68],[55,59,62,67],[48,60,63,67]].forEach((ak,i)=>ak.forEach(m=>z.push({m:m,t:i*1.7,d:1.6,g:.07,h:h})));
+   reihe(THEMA.map(x=>x+12),DAUER.map(x=>x*2.4),0,.12,h,z);
+  }
+ }
+ return z;
+}
+const klangSpiel=(n,box)=>player(box,klangUrl("k"+n,stueck(n)));
 const KL={
  1:{f:"Wie viele Stimmen setzen nacheinander mit dem Thema ein?",o:["2","3","4","5"],a:1,w:"Drei Stimmen: Mitte, Höhe, Tiefe. So beginnt eine Fuge."},
  2:{f:"Das Thema erklingt zweimal. Was ist beim zweiten Mal geschehen?",o:["Es läuft rückwärts (Krebs)","Es ist auf den Kopf gestellt (Umkehrung)","Es ist halb so schnell (Augmentation)","Es bleibt unverändert"],a:0,w:"Krebs: Das Thema läuft rückwärts, wie ein Roman, der mit dem Ende beginnt."},
@@ -2060,7 +2103,7 @@ const T={
    hilf(){let k=einzel?2:1;misch(bs).forEach(b=>{const i=+b.dataset.i;if(k&&!r.includes(i)){b.classList.add("weg");b.disabled=true;if(wahl.delete(i))b.setAttribute("aria-pressed","false");k--}});bereit(wahl.size)}};
  },
  ms(t){T.mc(t,false)},
- klang(t){const k=KL[t.n];T.mc({o:k.o,a:k.a});$("#feld").insertAdjacentHTML("afterbegin",`<div class="reihe"><button class="knopf zwei" id="hoer">Hörprobe abspielen</button><span>Ton einschalten. Sie dürfen mehrmals hören.</span></div>`);$("#hoer").onclick=()=>klangSpiel(t.n)},
+ klang(t){const k=KL[t.n];T.mc({o:k.o,a:k.a});$("#feld").insertAdjacentHTML("afterbegin",`<div class="reihe"><button class="knopf zwei" id="hoer">Hörprobe abspielen</button><span>${TONHILFE}</span></div><div id="pl"></div>`);$("#hoer").onclick=()=>klangSpiel(t.n,$("#pl"))},
  ki(t){
   const w=new Set();
   $("#feld").innerHTML=`<div class="opts">${t.s.map((s,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="z">?</span><span>${esc(s[0])}</span></button>`).join("")}</div>`;
@@ -2122,7 +2165,7 @@ function werten(t){
 function kopier(b,s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>b.textContent="Kopiert",()=>b.textContent="Bitte markieren und kopieren")}
 function auswertung(){
  const l=D.levels[R.n-1],p=Math.round(R.p.reduce((a,b)=>a+b,0)/R.p.length*100),ok=p>=75;S.best[R.n]=Math.max(S.best[R.n]||0,p);sichern();
- if(ok){try{const t=ac().currentTime+.05;[48,60,63,67,72].forEach((m,i)=>ton(m,t+i*.12,2.2-i*.12,.09))}catch(e){}}
+ if(ok)kurz(klangUrl("fertig",[48,60,63,67,72].map((m,i)=>({m:m,t:i*.12,d:2.2-i*.12,g:.09}))));
  app.innerHTML=`<div class="dunkel"><div class="w kopf"><div class="reg">Level ${R.n} · ${esc(l.titel)}</div><h2>${ok?`${esc(l.reg)} klingt wieder`:"Das Register bleibt noch stumm"}</h2>
  <p>${p} % richtig. ${ok?"Das Register ist gezogen. Sie können es unter „Orgel“ spielen.":"Sie brauchen 75 %. Lesen Sie die genannten Kapitel nach und versuchen Sie es noch einmal."}</p>
  <div class="reihe">${ok?(R.n<8?`<a class="knopf" href="#level-${R.n+1}">Weiter zu Level ${R.n+1}</a>`:`<a class="knopf" href="#finale">Zum Finale</a>`):`<button class="knopf" id="noch">Level wiederholen</button>`}<a class="knopf zwei" href="#start">Prospekt</a></div></div></div>
@@ -2170,13 +2213,13 @@ function vKlang(n){
  app.querySelectorAll(".segs button").forEach(b=>b.onclick=()=>location.hash="#klang-"+b.dataset.n);
  const box=$("#kl");
  if(n===3){let folge=[],pos=0,st=4;const N=[60,62,63,65,67,68];
-  box.innerHTML=`<p class="frage">Hören Sie die Tonfolge und spielen Sie sie nach.</p><div class="reihe"><button class="knopf" id="vor">Tonfolge abspielen</button><span id="ms">Geschafft ab vier Tönen. Danach wird die Folge länger.</span></div><div class="klav">${N.map((m,i)=>`<button data-i="${i}">${"C D Es F G As".split(" ")[i]}</button>`).join("")}</div>`;
+  box.innerHTML=`<p class="frage">Hören Sie die Tonfolge und spielen Sie sie nach.</p><div class="reihe"><button class="knopf" id="vor">Tonfolge abspielen</button><span id="ms" style="flex:1 1 260px">Geschafft ab vier Tönen. Danach wird die Folge länger.</span></div><div id="pl"></div><p>${TONHILFE}</p><div class="klav">${N.map((m,i)=>`<button data-i="${i}">${"C D Es F G As".split(" ")[i]}</button>`).join("")}</div>`;
   const ks=[...box.querySelectorAll(".klav button")],bl=(i,t)=>setTimeout(()=>{ks[i].classList.add("an");setTimeout(()=>ks[i].classList.remove("an"),260)},t);
-  $("#vor").onclick=()=>{if(folge.length!==st)folge=Array.from({length:st},()=>Math.floor(Math.random()*6));pos=0;const t=ac().currentTime+.1;folge.forEach((i,k)=>{ton(N[i],t+k*.5,.45);if(k===0)bl(i,k*500+100)});$("#ms").textContent=`${st} Töne. Der erste leuchtet auf.`};
-  ks.forEach((b,i)=>b.onclick=()=>{ton(N[i],ac().currentTime,.4);bl(i,0);if(!folge.length)return;if(folge[pos]===i){pos++;if(pos===folge.length){$("#ms").textContent=`Richtig: ${st} Töne. Nächste Runde mit ${st+1} Tönen.`;st++;folge=[];pos=0}}else{$("#ms").textContent=`Nicht ganz. ${pos} Töne waren richtig. Hören Sie noch einmal.`;pos=0}});
+  $("#vor").onclick=()=>{if(folge.length!==st)folge=Array.from({length:st},()=>Math.floor(Math.random()*6));pos=0;player($("#pl"),klangUrl("f"+folge.join(""),folge.map((i,k)=>({m:N[i],t:k*.5,d:.45,g:.15}))));bl(folge[0],100);$("#ms").textContent=`${st} Töne. Der erste leuchtet auf.`};
+  ks.forEach((b,i)=>b.onclick=()=>{kurz(klangUrl("n"+N[i],[{m:N[i],t:0,d:.4,g:.15}]));bl(i,0);if(!folge.length)return;if(folge[pos]===i){pos++;if(pos===folge.length){$("#ms").textContent=`Richtig: ${st} Töne. Nächste Runde mit ${st+1} Tönen.`;st++;folge=[];pos=0}}else{$("#ms").textContent=`Nicht ganz. ${pos} Töne waren richtig. Hören Sie noch einmal.`;pos=0}});
   return}
- const k=KL[n];box.innerHTML=`<p class="frage">${k.f}</p><div class="reihe"><button class="knopf" id="hoer">Hörprobe abspielen</button></div><div class="opts">${k.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="z">${"abcd"[i]}</span><span>${o}</span></button>`).join("")}</div><div id="ka" aria-live="polite"></div>`;
- $("#hoer").onclick=()=>klangSpiel(n);
+ const k=KL[n];box.innerHTML=`<p class="frage">${k.f}</p><div class="reihe"><button class="knopf" id="hoer">Hörprobe abspielen</button><span>${TONHILFE}</span></div><div id="pl"></div><div class="opts">${k.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="z">${"abcd"[i]}</span><span>${o}</span></button>`).join("")}</div><div id="ka" aria-live="polite"></div>`;
+ $("#hoer").onclick=()=>klangSpiel(n,$("#pl"));
  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===k.a;b.classList.add(ok?"ok":"no");$("#ka").innerHTML=`<div class="hinweis ${ok?"gut":"schlecht"}">${ok?"Richtig. "+k.w:"Leider nicht. Hören Sie noch einmal."}</div>`});
 }
 /* ---------- Orgel ---------- */
@@ -2186,11 +2229,15 @@ function vOrgel(){
  const N=[48,50,51,53,55,56,59,60,62,63,65,67,68,71,72],NA="C D Es F G As H c d es f g as h c′".split(" ");
  app.innerHTML=`<div class="dunkel"><div class="w kopf"><h2>Die Eschberger Orgel</h2><p>Jedes bestandene Level gibt ein Register frei. Ziehen Sie die Register und extemporieren Sie in c-Moll, der Tonart, in der Bachs Choral in BWV 56 steht.</p></div></div>
  <section class="w"><h3>Register</h3><div class="segs" style="margin:12px 0 24px">${D.levels.map(l=>`<button data-r="${l.id}" ${geschafft(l.id)||l.id===1?"":"disabled style='opacity:.4'"} aria-pressed="${gez.has(l.id)}">${esc(l.reg)}</button>`).join("")}</div>
- <div class="klav">${N.map((m,i)=>`<button data-m="${m}">${NA[i]}</button>`).join("")}</div>
+ <div class="klav">${N.map((m,i)=>`<button data-m="${m}">${NA[i]}</button>`).join("")}</div><p id="ohne" aria-live="polite" style="color:var(--alder);font-weight:600"></p>
+ <h3 style="margin-top:28px">Orgelstücke zum Anhören</h3><p>Die Stücke erklingen mit den Registern, die Sie gezogen haben. ${TONHILFE}</p>
+ <div class="segs"><button data-s="1">Fuge: drei Stimmen</button><button data-s="2">Thema und Krebs</button><button data-s="4">Thema und Umkehrung</button><button data-s="5">Nachspiel in c-Moll</button></div><div id="pl"></div>
  <h3 style="margin-top:28px">Auftrag: Eine Figur extemporieren</h3><p>Wählen Sie eine Figur aus der Stammtafel. Improvisieren Sie 20 Sekunden Musik zu ihr, ohne ein Wort zu sagen. Die anderen raten, wer gemeint ist, und begründen es am Text.</p></section>`;
  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;gez.has(r)?gez.delete(r):gez.add(r);b.setAttribute("aria-pressed",gez.has(r))});
- app.querySelectorAll("[data-m]").forEach(b=>{const lauf=()=>{let h=[];gez.forEach(r=>h=h.concat(STOPS[r-1]));if(!h.length)return;ton(+b.dataset.m+12,ac().currentTime,gez.has(8)?.9:.7,.16/Math.sqrt(Math.max(1,gez.size/2)),h);b.classList.add("an");setTimeout(()=>b.classList.remove("an"),220)};
-  b.onpointerdown=lauf;b.onkeydown=e=>{if(!e.repeat&&(e.key==="Enter"||e.key===" "))lauf()}});
+ const harm=()=>{let h=[];gez.forEach(r=>h=h.concat(STOPS[r-1]));return h},key=()=>[...gez].sort().join("");
+ app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const h=harm();if(!h.length){$("#ohne").textContent="Ziehen Sie zuerst ein klingendes Register.";return}$("#ohne").textContent="";
+  const m=+b.dataset.m+12;kurz(klangUrl("o"+key()+"-"+m,[{m:m,t:0,d:.9,g:.15,h:h}],gez.has(8)));b.classList.add("an");setTimeout(()=>b.classList.remove("an"),220)});
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const h=harm();if(!h.length){$("#ohne").textContent="Ziehen Sie zuerst ein klingendes Register.";return}$("#ohne").textContent="";const n=+b.dataset.s;player($("#pl"),klangUrl("s"+n+key(),stueck(n,h),gez.has(8)))});
 }
 /* ---------- Finale ---------- */
 function vFinale(){
